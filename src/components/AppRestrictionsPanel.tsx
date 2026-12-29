@@ -37,6 +37,26 @@ function normalizeDigits(raw: string): string {
   return raw.replace(/\D+/g, '');
 }
 
+function sanitizeRules(
+  rules: Record<string, AppRestrictionRule>,
+): Record<string, AppRestrictionRule> {
+  const clean: Record<string, AppRestrictionRule> = {};
+  for (const [pkg, rule] of Object.entries(rules)) {
+    const trimmedPkg = pkg.trim();
+    if (!trimmedPkg) continue;
+    const entry: AppRestrictionRule = {
+      enabled: Boolean(rule.enabled),
+      appLabel: rule.appLabel || trimmedPkg,
+      redirectToWhatsApp: rule.redirectToWhatsApp ?? true,
+    };
+    if (typeof rule.customMessage === 'string' && rule.customMessage.trim().length > 0) {
+      entry.customMessage = rule.customMessage.trim();
+    }
+    clean[trimmedPkg] = entry;
+  }
+  return clean;
+}
+
 export function AppRestrictionsPanel({
   targetUid,
   partnerName,
@@ -105,7 +125,11 @@ export function AppRestrictionsPanel({
     setError(null);
     try {
       const payload: AppRestrictionConfig = {
-        ...next,
+        enabled: Boolean(next.enabled),
+        whatsappNumber: typeof next.whatsappNumber === 'string' ? next.whatsappNumber : '',
+        messageTemplate: next.messageTemplate?.trim() || DEFAULT_TEMPLATE,
+        autoSendEnabled: Boolean(next.autoSendEnabled),
+        rules: sanitizeRules(next.rules ?? {}),
         updatedAt: Date.now(),
         updatedBy: user?.uid ?? 'admin',
       };
@@ -193,14 +217,17 @@ export function AppRestrictionsPanel({
   const handleToggleApp = (pkg: string, label: string) => {
     const existing = config.rules[pkg];
     const nextEnabled = !existing?.enabled;
+    const nextRule: AppRestrictionRule = {
+      enabled: nextEnabled,
+      appLabel: existing?.appLabel || label || pkg,
+      redirectToWhatsApp: existing?.redirectToWhatsApp ?? true,
+    };
+    if (existing?.customMessage && existing.customMessage.trim().length > 0) {
+      nextRule.customMessage = existing.customMessage.trim();
+    }
     const nextRules: Record<string, AppRestrictionRule> = {
       ...config.rules,
-      [pkg]: {
-        enabled: nextEnabled,
-        appLabel: existing?.appLabel || label || pkg,
-        customMessage: existing?.customMessage,
-        redirectToWhatsApp: existing?.redirectToWhatsApp ?? true,
-      },
+      [pkg]: nextRule,
     };
     void persistConfig(
       { ...config, rules: nextRules },
@@ -237,14 +264,18 @@ export function AppRestrictionsPanel({
 
   const handleSaveCustomMessage = (pkg: string, label: string) => {
     const existing = config.rules[pkg];
+    const nextRule: AppRestrictionRule = {
+      enabled: existing?.enabled ?? true,
+      appLabel: existing?.appLabel || label || pkg,
+      redirectToWhatsApp: existing?.redirectToWhatsApp ?? true,
+    };
+    const trimmed = customMsgDraft.trim();
+    if (trimmed.length > 0) {
+      nextRule.customMessage = trimmed;
+    }
     const nextRules: Record<string, AppRestrictionRule> = {
       ...config.rules,
-      [pkg]: {
-        enabled: existing?.enabled ?? true,
-        appLabel: existing?.appLabel || label || pkg,
-        customMessage: customMsgDraft.trim() || undefined,
-        redirectToWhatsApp: existing?.redirectToWhatsApp ?? true,
-      },
+      [pkg]: nextRule,
     };
     setEditingPkg(null);
     setCustomMsgDraft('');
