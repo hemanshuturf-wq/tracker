@@ -49,6 +49,7 @@ import Header from '../components/Header';
 import { EventFilters } from '../components/EventFilters';
 import EventCard from '../components/EventCard';
 import UsagePanel from '../components/UsagePanel';
+import { AppRestrictionsPanel } from '../components/AppRestrictionsPanel';
 import { useAuth } from '../context/AuthContext';
 import { useUsageData, getStartOfDayMs, useLocalDayKey } from '../hooks/useUsageData';
 import { formatBytes, formatDuration } from '../lib/format';
@@ -841,6 +842,11 @@ export default function EventsPage() {
             loading={usage.loading}
             error={usage.error}
             onRefresh={usage.refresh}
+          />
+          <AppRestrictionsPanel
+            targetUid={partnerUid}
+            partnerName={partnerName}
+            knownApps={activeUsageDoc?.apps ?? usage.today?.apps ?? []}
           />
         </div>
 

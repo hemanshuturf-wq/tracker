@@ -40,6 +40,11 @@ service cloud.firestore {
     match /app_updates/{docId} {
       allow read, write: if isAllowedUser();
     }
+
+    // Dynamic per-device app restriction & WhatsApp redirect rules
+    match /app_restrictions/{docId} {
+      allow read, write: if isAllowedUser();
+    }
   }
 }
 

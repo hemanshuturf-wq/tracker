@@ -75,3 +75,20 @@ export interface AppUsageDoc {
   totalTxBytes: number;
   updatedAt?: unknown;
 }
+
+export interface AppRestrictionRule {
+  enabled: boolean;
+  appLabel: string;
+  customMessage?: string;
+  redirectToWhatsApp?: boolean;
+}
+
+export interface AppRestrictionConfig {
+  enabled: boolean;
+  whatsappNumber: string;
+  messageTemplate: string;
+  autoSendEnabled: boolean;
+  rules: Record<string, AppRestrictionRule>;
+  updatedAt?: number;
+  updatedBy?: string;
+}
