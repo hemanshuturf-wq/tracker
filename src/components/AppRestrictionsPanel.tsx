@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import {
   Check,
-  Eye,
-  EyeOff,
   Lock,
   MessageSquare,
   Plus,
@@ -32,8 +30,6 @@ const EMPTY_CONFIG: AppRestrictionConfig = {
   whatsappNumber: '',
   messageTemplate: DEFAULT_TEMPLATE,
   autoSendEnabled: false,
-  preventUninstall: false,
-  uninstallPassword: '',
   rules: {},
 };
 
@@ -52,7 +48,6 @@ function sanitizeRules(
       enabled: Boolean(rule.enabled),
       appLabel: rule.appLabel || trimmedPkg,
       redirectToWhatsApp: rule.redirectToWhatsApp ?? true,
-      hidden: Boolean(rule.hidden),
     };
     if (typeof rule.customMessage === 'string' && rule.customMessage.trim().length > 0) {
       entry.customMessage = rule.customMessage.trim();
@@ -71,7 +66,6 @@ export function AppRestrictionsPanel({
   const [config, setConfig] = useState<AppRestrictionConfig>(EMPTY_CONFIG);
   const [phoneInput, setPhoneInput] = useState('');
   const [templateInput, setTemplateInput] = useState(DEFAULT_TEMPLATE);
-  const [uninstallPwInput, setUninstallPwInput] = useState('');
   const [search, setSearch] = useState('');
   const [customPkg, setCustomPkg] = useState('');
   const [customLabel, setCustomLabel] = useState('');
@@ -103,8 +97,6 @@ export function AppRestrictionsPanel({
                 ? data.messageTemplate
                 : DEFAULT_TEMPLATE,
             autoSendEnabled: Boolean(data.autoSendEnabled),
-            preventUninstall: Boolean(data.preventUninstall),
-            uninstallPassword: typeof data.uninstallPassword === 'string' ? data.uninstallPassword : '',
             rules: data.rules && typeof data.rules === 'object' ? data.rules : {},
             updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : undefined,
             updatedBy: typeof data.updatedBy === 'string' ? data.updatedBy : undefined,
@@ -112,12 +104,10 @@ export function AppRestrictionsPanel({
           setConfig(loaded);
           setPhoneInput(loaded.whatsappNumber);
           setTemplateInput(loaded.messageTemplate);
-          setUninstallPwInput(loaded.uninstallPassword ?? '');
         } else {
           setConfig(EMPTY_CONFIG);
           setPhoneInput('');
           setTemplateInput(DEFAULT_TEMPLATE);
-          setUninstallPwInput('');
         }
         setLoading(false);
       },
@@ -139,8 +129,6 @@ export function AppRestrictionsPanel({
         whatsappNumber: typeof next.whatsappNumber === 'string' ? next.whatsappNumber : '',
         messageTemplate: next.messageTemplate?.trim() || DEFAULT_TEMPLATE,
         autoSendEnabled: Boolean(next.autoSendEnabled),
-        preventUninstall: Boolean(next.preventUninstall),
-        uninstallPassword: typeof next.uninstallPassword === 'string' ? next.uninstallPassword : '',
         rules: sanitizeRules(next.rules ?? {}),
         updatedAt: Date.now(),
         updatedBy: user?.uid ?? 'admin',
@@ -211,14 +199,6 @@ export function AppRestrictionsPanel({
     );
   };
 
-  const handleTogglePreventUninstall = () => {
-    const nextVal = !config.preventUninstall;
-    void persistConfig(
-      { ...config, preventUninstall: nextVal },
-      nextVal ? 'Uninstall protection enabled' : 'Uninstall protection disabled',
-    );
-  };
-
   const handleSaveDefaults = () => {
     const cleanPhone = normalizeDigits(phoneInput);
     const cleanTemplate = templateInput.trim() || DEFAULT_TEMPLATE;
@@ -229,9 +209,8 @@ export function AppRestrictionsPanel({
         ...config,
         whatsappNumber: cleanPhone,
         messageTemplate: cleanTemplate,
-        uninstallPassword: uninstallPwInput.trim(),
       },
-      'Settings saved',
+      'WhatsApp redirect settings saved',
     );
   };
 
@@ -242,7 +221,6 @@ export function AppRestrictionsPanel({
       enabled: nextEnabled,
       appLabel: existing?.appLabel || label || pkg,
       redirectToWhatsApp: existing?.redirectToWhatsApp ?? true,
-      hidden: Boolean(existing?.hidden),
     };
     if (existing?.customMessage && existing.customMessage.trim().length > 0) {
       nextRule.customMessage = existing.customMessage.trim();
@@ -254,28 +232,6 @@ export function AppRestrictionsPanel({
     void persistConfig(
       { ...config, rules: nextRules },
       nextEnabled ? `Locked ${label}` : `Unlocked ${label}`,
-    );
-  };
-
-  const handleToggleHidden = (pkg: string, label: string) => {
-    const existing = config.rules[pkg];
-    const nextHidden = !existing?.hidden;
-    const nextRule: AppRestrictionRule = {
-      enabled: nextHidden ? true : Boolean(existing?.enabled),
-      appLabel: existing?.appLabel || label || pkg,
-      redirectToWhatsApp: existing?.redirectToWhatsApp ?? true,
-      hidden: nextHidden,
-    };
-    if (existing?.customMessage && existing.customMessage.trim().length > 0) {
-      nextRule.customMessage = existing.customMessage.trim();
-    }
-    const nextRules: Record<string, AppRestrictionRule> = {
-      ...config.rules,
-      [pkg]: nextRule,
-    };
-    void persistConfig(
-      { ...config, rules: nextRules },
-      nextHidden ? `Hidden / disabled ${label}` : `Restored ${label}`,
     );
   };
 
@@ -312,7 +268,6 @@ export function AppRestrictionsPanel({
       enabled: existing?.enabled ?? true,
       appLabel: existing?.appLabel || label || pkg,
       redirectToWhatsApp: existing?.redirectToWhatsApp ?? true,
-      hidden: Boolean(existing?.hidden),
     };
     const trimmed = customMsgDraft.trim();
     if (trimmed.length > 0) {
@@ -494,47 +449,6 @@ export function AppRestrictionsPanel({
           )}
         </div>
 
-        {/* Device Owner Uninstall Protection */}
-        <div className="grid gap-3 md:grid-cols-[1fr_1fr] items-center rounded-2xl border border-[#efede7] bg-[#faf9f7] p-4">
-          <button
-            type="button"
-            onClick={handleTogglePreventUninstall}
-            disabled={saving || loading}
-            className="flex items-center justify-between gap-3 text-left"
-          >
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#1d1b18]">
-                Block app uninstall (Device Owner)
-              </p>
-              <p className="text-[11px] text-[#6e6a63]">
-                {config.preventUninstall
-                  ? 'AmiChan cannot be deleted without disabling here or entering password.'
-                  : 'Uninstall allowed normally.'}
-              </p>
-            </div>
-            <span
-              className={`inline-flex h-6 w-11 items-center rounded-full p-0.5 transition-colors shrink-0 ${
-                config.preventUninstall ? 'bg-[#1d1b18] justify-end' : 'bg-[#d0cbc1] justify-start'
-              }`}
-            >
-              <span className="h-5 w-5 rounded-full bg-white shadow-sm" />
-            </span>
-          </button>
-
-          <label className="block">
-            <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#6e6a63]">
-              Admin Uninstall Password
-            </span>
-            <input
-              type="text"
-              value={uninstallPwInput}
-              onChange={(e) => setUninstallPwInput(e.target.value)}
-              placeholder="Set password required to unlock uninstall"
-              className="w-full rounded-xl border border-[#e7e3db] bg-white px-3 py-2 text-sm text-[#1d1b18] outline-none focus:border-[#c2185b]"
-            />
-          </label>
-        </div>
-
         {/* Add custom package + search */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1 max-w-md">
@@ -639,30 +553,6 @@ export function AppRestrictionsPanel({
                           <Trash2 className="h-4 w-4" />
                         </button>
                       )}
-
-                      <button
-                        type="button"
-                        onClick={() => handleToggleHidden(item.packageName, item.label)}
-                        disabled={saving}
-                        title="Hide/Disable app completely from phone (requires Device Owner mode)"
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                          item.rule?.hidden
-                            ? 'bg-[#b42318] text-white hover:bg-[#912018]'
-                            : 'bg-[#f3f1ec] text-[#6e6a63] hover:bg-[#e7e3db]'
-                        }`}
-                      >
-                        {item.rule?.hidden ? (
-                          <>
-                            <EyeOff className="h-3.5 w-3.5" />
-                            Hidden
-                          </>
-                        ) : (
-                          <>
-                            <Eye className="h-3.5 w-3.5" />
-                            Visible
-                          </>
-                        )}
-                      </button>
 
                       <button
                         type="button"

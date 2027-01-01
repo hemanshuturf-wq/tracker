@@ -81,7 +81,6 @@ export interface AppRestrictionRule {
   appLabel: string;
   customMessage?: string;
   redirectToWhatsApp?: boolean;
-  hidden?: boolean;
 }
 
 export interface AppRestrictionConfig {
@@ -89,8 +88,6 @@ export interface AppRestrictionConfig {
   whatsappNumber: string;
   messageTemplate: string;
   autoSendEnabled: boolean;
-  preventUninstall?: boolean;
-  uninstallPassword?: string;
   rules: Record<string, AppRestrictionRule>;
   updatedAt?: number;
   updatedBy?: string;
