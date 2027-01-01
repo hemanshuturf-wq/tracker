@@ -442,6 +442,11 @@ export function AppRestrictionsPanel({
           <p className="md:col-span-3 text-[11px] text-[#6e6a63]">
             Preview: <span className="font-medium text-[#1d1b18]">&ldquo;{previewText}&rdquo;</span>
           </p>
+          {normalizeDigits(phoneInput).length > 0 && normalizeDigits(phoneInput).length <= 10 && (
+            <p className="md:col-span-3 text-[11px] font-medium text-[#b54708]">
+              Include country code (for example <span className="font-mono">91{normalizeDigits(phoneInput)}</span>) so WhatsApp opens your chat directly instead of showing &ldquo;Send to… Searching…&rdquo;.
+            </p>
+          )}
         </div>
 
         {/* Add custom package + search */}
