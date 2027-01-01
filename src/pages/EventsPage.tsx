@@ -40,8 +40,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  Sparkles,
 } from 'lucide-react';
+import gsap from 'gsap';
 import { formatDistanceToNow, format, subDays } from 'date-fns';
 import { db } from '../firebase';
 import type { EventType, TrackerEvent, RemoteImage } from '../types';
@@ -50,6 +50,7 @@ import { EventFilters } from '../components/EventFilters';
 import EventCard from '../components/EventCard';
 import UsagePanel from '../components/UsagePanel';
 import { AppRestrictionsPanel } from '../components/AppRestrictionsPanel';
+import { AmbientSignalCanvas } from '../components/AmbientSignalCanvas';
 import { useAuth } from '../context/AuthContext';
 import { useUsageData, getStartOfDayMs, useLocalDayKey } from '../hooks/useUsageData';
 import { formatBytes, formatDuration } from '../lib/format';
@@ -616,23 +617,23 @@ export default function EventsPage() {
           : formatDuration(activeUsageDoc?.totalSeconds ?? 0),
         detail: `${appCount} app${appCount === 1 ? '' : 's'} tracked`,
         icon: <Clock3 className="h-4 w-4" />,
-        iconClass: 'bg-[#fff0f5] text-[#c2185b]',
+        iconClass: 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20',
       },
       {
         label: `Data ${labelPrefix.toLowerCase()}`,
         value: usage.loading && !activeUsageDoc
           ? '—'
           : formatBytes(totalData),
-        detail: 'Wi-Fi + mobile',
+        detail: 'Wi-Fi + cellular',
         icon: <Wifi className="h-4 w-4" />,
-        iconClass: 'bg-[#eef4fb] text-[#2f5d8a]',
+        iconClass: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
       },
       {
         label: 'Apps active',
         value: String(appCount),
-        detail: isViewingYesterday ? 'Used yesterday' : 'Used since 12:00 AM',
+        detail: isViewingYesterday ? 'Used yesterday' : 'Since 00:00 local',
         icon: <Smartphone className="h-4 w-4" />,
-        iconClass: 'bg-[#f4f3ff] text-[#5925dc]',
+        iconClass: 'bg-sky-500/10 text-sky-400 border border-sky-500/20',
       },
       {
         label: isViewingYesterday ? 'Events yesterday' : 'Events today',
@@ -642,10 +643,10 @@ export default function EventsPage() {
             : (usage.todayEventCount > 0 ? usage.todayEventCount : filteredEvents.length)
         ),
         detail: isViewingYesterday
-          ? 'Full 24-hr record'
-          : 'Strictly from 12 AM today',
+          ? 'Full 24h record'
+          : 'Live event stream',
         icon: <Activity className="h-4 w-4" />,
-        iconClass: 'bg-[#fff5f8] text-[#ff4081]',
+        iconClass: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
       },
     ];
   }, [usage.loading, activeUsageDoc, isViewingYesterday, filteredEvents.length, usage.todayEventCount]);
@@ -684,8 +685,27 @@ export default function EventsPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from('.dash-stagger', {
+        y: 16,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.055,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      });
+    });
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#fff7f9] text-[#1d1b18] w-full overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#07090d] text-slate-100 w-full overflow-x-hidden bg-grid-pattern">
+      <AmbientSignalCanvas
+        variant="dashboard"
+        className="pointer-events-none fixed inset-0 h-full w-full opacity-55"
+      />
+
       <Header
         partnerName={partnerName}
         connectionStatus={connectionStatus}
@@ -693,10 +713,10 @@ export default function EventsPage() {
       />
 
       {newEventCount > 0 && (
-        <div className="fixed left-1/2 top-[82px] z-40 -translate-x-1/2 px-4 max-w-[calc(100vw-2rem)]">
+        <div className="fixed left-1/2 top-[76px] z-40 -translate-x-1/2 px-4 max-w-[calc(100vw-2rem)]">
           <button
             onClick={showNewEvents}
-            className="flex animate-slide-down-fade items-center gap-2 rounded-full bg-[#c2185b] px-4 py-2 text-xs font-medium text-white shadow-lg shadow-[#c2185b]/25 transition-transform hover:-translate-y-0.5"
+            className="flex animate-slide-down-fade items-center gap-2 rounded-full border border-cyan-400/50 bg-[#0b1520]/95 px-4 py-2 font-mono text-xs font-medium text-cyan-300 shadow-[0_0_24px_-4px_rgba(34,211,238,0.5)] backdrop-blur transition-transform hover:-translate-y-0.5"
           >
             <ArrowUp className="h-3.5 w-3.5" />
             <span>
@@ -706,91 +726,71 @@ export default function EventsPage() {
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-6xl px-3.5 pb-16 pt-[82px] sm:px-6 sm:pt-[92px] lg:px-8 overflow-x-hidden">
+      <main className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-16 pt-[82px] sm:px-6 sm:pt-[90px] lg:px-8 overflow-x-hidden">
         {/* OVERVIEW SECTION */}
         <section id="overview">
-          <div className="flex flex-col gap-4 border-b border-[#f5e6ec] pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="dash-stagger flex flex-col gap-4 border-b border-slate-800/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c2185b]">
-                  AmiChan Space 🌸
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-400">
+                  Telemetry Console
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fff0f5] text-[10px] text-[#ff4081] font-medium">
-                  <Sparkles className="w-2.5 h-2.5" />
-                  Your Pocket Sanctuary 💕
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  Synced
                 </span>
               </div>
-              <h1 className="font-display mt-1 text-3xl tracking-tight sm:text-4xl text-[#1d1b18]">
-                {partnerName}&apos;s activity
+              <h1 className="font-display mt-1.5 text-3xl font-semibold tracking-tight sm:text-4xl text-white">
+                {partnerName}&apos;s Device
               </h1>
-              <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#6e6a63]">
-                A quiet, sweet, and private record of daily life, screen time, and shared moments.
+              <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-slate-400">
+                Real-time usage metrics, dynamic app restrictions, remote captures, and event logs.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#f5e6ec] bg-white px-3 py-1.5 text-[11px] font-medium text-[#6e6a63]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#c2185b]" />
+              <span className="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-[#0d1119] px-3 py-1.5 font-mono text-[11px] text-slate-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
                 {partnerEmail}
               </span>
-              <button
-                onClick={handleRefresh}
-                className="btn-secondary px-3 py-2 text-xs rounded-xl border border-[#ebdce3] bg-white text-[#1d1b18] hover:bg-[#fff0f5] hover:text-[#c2185b] transition-colors"
-              >
-                <RefreshCw
-                  className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
-                />
+              <button onClick={handleRefresh} className="btn-secondary font-mono text-[11px] uppercase tracking-wider">
+                <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
               </button>
             </div>
           </div>
 
           {error && (
-            <div className="mt-4 flex items-center gap-2 rounded-2xl border border-[#fecdca] bg-[#fef3f2] px-3.5 py-2.5 text-xs text-[#b42318]">
+            <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 font-mono text-xs text-red-300">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* DAY SELECTOR TABS */}
-          <div className="mt-4 flex flex-wrap sm:flex-nowrap items-center gap-2 overflow-x-auto pb-1 w-full max-w-full min-w-0">
-            <button
-              type="button"
-              onClick={() => handleFilterChange({ dateRange: 'today' })}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-semibold shrink-0 transition-all ${
-                filters.dateRange === 'today'
-                  ? 'bg-[#c2185b] text-white shadow-xs scale-102'
-                  : 'bg-white border border-[#f5e6ec] text-[#6e6a63] hover:text-[#c2185b] hover:bg-[#fff0f5]'
-              }`}
-            >
-              <span>Today 🌸</span>
-              <span className="text-[10px] opacity-80">({format(new Date(), 'MMM d')})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleFilterChange({ dateRange: 'yesterday' })}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-semibold shrink-0 transition-all ${
-                filters.dateRange === 'yesterday'
-                  ? 'bg-[#c2185b] text-white shadow-xs scale-102'
-                  : 'bg-white border border-[#f5e6ec] text-[#6e6a63] hover:text-[#c2185b] hover:bg-[#fff0f5]'
-              }`}
-            >
-              <span>Yesterday 📅</span>
-              <span className="text-[10px] opacity-80">({format(subDays(new Date(), 1), 'MMM d')})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleFilterChange({ dateRange: 'all' })}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-medium shrink-0 transition-all ${
-                filters.dateRange === 'all'
-                  ? 'bg-[#c2185b] text-white shadow-xs scale-102'
-                  : 'bg-white border border-[#f5e6ec] text-[#6e6a63] hover:text-[#c2185b] hover:bg-[#fff0f5]'
-              }`}
-            >
-              <span>All Activity 📜</span>
-            </button>
+          {/* DAY SELECTOR */}
+          <div className="dash-stagger mt-4 flex flex-wrap sm:flex-nowrap items-center gap-2 overflow-x-auto pb-1">
+            {[
+              { id: 'today' as const, label: 'Today', meta: format(new Date(), 'MMM d') },
+              { id: 'yesterday' as const, label: 'Yesterday', meta: format(subDays(new Date(), 1), 'MMM d') },
+              { id: 'all' as const, label: 'All Activity', meta: null },
+            ].map((tab) => {
+              const active = filters.dateRange === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleFilterChange({ dateRange: tab.id })}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-wider shrink-0 transition-all ${
+                    active
+                      ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200 shadow-[0_0_20px_-8px_rgba(34,211,238,0.5)]'
+                      : 'border-slate-800 bg-[#0d1119] text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  {tab.meta && <span className="text-[10px] opacity-70">{tab.meta}</span>}
+                </button>
+              );
+            })}
           </div>
 
           {/* STATS TILES */}
@@ -798,22 +798,22 @@ export default function EventsPage() {
             {stats.map((stat) => (
               <div
                 key={stat.label}
-                className="surface-card p-3.5 sm:p-4 rounded-[22px] border border-[#f0e4ea] bg-white shadow-xs min-w-0"
+                className="dash-stagger surface-card surface-card-hover p-4 min-w-0"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#96918a] truncate">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 truncate">
                     {stat.label}
                   </p>
                   <span
-                    className={`flex h-7 w-7 items-center justify-center rounded-xl shrink-0 ${stat.iconClass}`}
+                    className={`flex h-7 w-7 items-center justify-center rounded-lg shrink-0 ${stat.iconClass}`}
                   >
                     {stat.icon}
                   </span>
                 </div>
-                <p className="font-display mt-2 text-2xl leading-none tracking-tight text-[#1d1b18] truncate">
+                <p className="font-display mt-2.5 text-2xl sm:text-3xl font-semibold leading-none tracking-tight text-white truncate tabular-nums">
                   {stat.value}
                 </p>
-                <p className="mt-1.5 text-[10.5px] text-[#96918a] truncate">
+                <p className="mt-2 font-mono text-[10px] text-slate-500 truncate">
                   {stat.detail}
                 </p>
               </div>
@@ -821,18 +821,20 @@ export default function EventsPage() {
           </div>
         </section>
 
-        {/* USAGE SECTION */}
+        {/* USAGE & APP LOCKS SECTION */}
         <div id="usage" className="mt-8 scroll-mt-24 w-full max-w-full min-w-0">
           <div className="mb-3 flex items-end justify-between">
             <div>
-              <h2 className="font-display text-2xl tracking-tight text-[#1d1b18] flex items-center gap-2">
-                Digital Wellbeing & Usage
-                <span className="text-sm">🌸</span>
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-400">
+                Telemetry
+              </p>
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-white">
+                Usage &amp; Bandwidth
               </h2>
-              <p className="text-xs text-[#6e6a63]">
+              <p className="text-xs text-slate-400">
                 {isViewingYesterday
-                  ? 'Yesterday’s complete 24-hr screen time and data record.'
-                  : 'Strictly from 12:00 AM local time today. Never counts yesterday.'}
+                  ? 'Full 24-hour usage and data breakdown from yesterday.'
+                  : 'Strictly scoped from 00:00 local time today.'}
               </p>
             </div>
           </div>
@@ -850,28 +852,30 @@ export default function EventsPage() {
           />
         </div>
 
-        {/* REMOTE CAMERA & POLAROID SCRAPBOOK SECTION */}
+        {/* REMOTE CAMERA SECTION */}
         <section id="camera" className="mt-8 scroll-mt-24 w-full max-w-full min-w-0">
           <div className="mb-3">
-            <h2 className="font-display text-2xl tracking-tight text-[#1d1b18] flex items-center gap-2">
-              Polaroid Scrapbook & Remote Camera
-              <span className="text-sm">📸💕</span>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-400">
+              Capture
+            </p>
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-white">
+              Remote Camera
             </h2>
-            <p className="text-xs text-[#6e6a63]">
-              Request a fresh selfie from {partnerName}&apos;s phone and preserve shared moments.
+            <p className="text-xs text-slate-400">
+              Trigger front or rear captures from {partnerName}&apos;s device and inspect recent snapshots.
             </p>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-[0.9fr_1.5fr] w-full max-w-full min-w-0">
-            <div className="surface-card flex flex-col p-4 sm:p-5 rounded-[22px] border border-[#f0e4ea] bg-white shadow-xs w-full max-w-full min-w-0">
+          <div className="grid gap-4 lg:grid-cols-[0.85fr_1.55fr] w-full max-w-full min-w-0">
+            <div className="surface-card flex flex-col p-5 w-full max-w-full min-w-0">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff0f5] text-[#c2185b] shrink-0">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/25 bg-cyan-500/10 text-cyan-400 shrink-0">
                   <Camera className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-sm font-semibold text-[#1d1b18] truncate">Snap a photo</h3>
-                  <p className="text-[11px] text-[#96918a] truncate">
-                    Front selfie or rear lens
+                  <h3 className="text-sm font-semibold text-white truncate">Capture Command</h3>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500 truncate">
+                    Front / Rear lens
                   </p>
                 </div>
               </div>
@@ -881,10 +885,10 @@ export default function EventsPage() {
                   type="button"
                   onClick={() => void triggerRemoteCamera('front')}
                   disabled={requestingCamera !== null || !partnerUid}
-                  className="w-full py-2.5 px-3 text-xs font-semibold rounded-xl bg-[#c2185b] hover:bg-[#ff4081] text-white flex items-center justify-center gap-2 shadow-xs transition-all active:scale-98 disabled:opacity-50 min-w-0"
+                  className="btn-primary w-full py-2.5 text-xs"
                 >
                   <Aperture className="h-4 w-4 shrink-0" />
-                  <span className="truncate">Request Front Selfie 🌸</span>
+                  <span>Capture Front Camera</span>
                   {requestingCamera === 'front' && (
                     <RefreshCw className="h-3.5 w-3.5 animate-spin shrink-0" />
                   )}
@@ -894,63 +898,61 @@ export default function EventsPage() {
                   type="button"
                   onClick={() => void triggerRemoteCamera('back')}
                   disabled={requestingCamera !== null || !partnerUid}
-                  className="w-full py-2.5 px-3 text-xs font-medium rounded-xl border border-[#ebdce3] bg-white text-[#1d1b18] hover:bg-[#fff0f5] hover:text-[#c2185b] flex items-center justify-center gap-2 transition-all active:scale-98 disabled:opacity-50 min-w-0"
+                  className="btn-secondary w-full py-2.5 text-xs"
                 >
                   <Camera className="h-4 w-4 shrink-0" />
-                  <span className="truncate">Request Rear Camera</span>
+                  <span>Capture Rear Camera</span>
                   {requestingCamera === 'back' && (
                     <RefreshCw className="h-3.5 w-3.5 animate-spin shrink-0" />
                   )}
                 </button>
               </div>
 
-              <p className="mt-4 text-[10.5px] leading-relaxed text-[#96918a]">
-                Captures quietly while locked. Photos save securely into your shared polaroid album.
+              <p className="mt-4 font-mono text-[10px] leading-relaxed text-slate-500">
+                Executes via remote command queue. Captures sync directly into the gallery.
               </p>
 
               {cameraMessage && (
-                <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#abefc6] bg-[#ecfdf3] p-2.5 text-[11px] leading-relaxed text-[#067647]">
+                <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-[11px] text-emerald-300">
                   <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>{cameraMessage}</span>
                 </div>
               )}
               {cameraError && (
-                <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#fecdca] bg-[#fef3f2] p-2.5 text-[11px] leading-relaxed text-[#b42318]">
+                <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-[11px] text-red-300">
                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>{cameraError}</span>
                 </div>
               )}
             </div>
 
-            {/* VINTAGE POLAROID GALLERY */}
-            <div className="surface-card p-4 sm:p-5 rounded-[22px] border border-[#f0e4ea] bg-white shadow-xs w-full max-w-full min-w-0 overflow-hidden">
+            {/* GALLERY */}
+            <div className="surface-card p-5 w-full max-w-full min-w-0 overflow-hidden">
               <div className="mb-3 flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Aperture className="h-4 w-4 text-[#c2185b] shrink-0" />
-                  <h3 className="text-sm font-semibold text-[#1d1b18] truncate">
-                    Shared Polaroid Album
-                  </h3>
-                  <span className="font-mono text-[10px] text-[#96918a] shrink-0">
-                    {displayedImages.length} of {remoteImages.length}
+                  <Aperture className="h-4 w-4 text-cyan-400 shrink-0" />
+                  <h3 className="text-sm font-semibold text-white truncate">Captures</h3>
+                  <span className="font-mono text-[10px] text-slate-500 shrink-0">
+                    {displayedImages.length} / {remoteImages.length}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
                   {remoteLoading && (
-                    <RefreshCw className="mr-1 h-3 w-3 animate-spin text-[#c2185b]" />
+                    <RefreshCw className="mr-1 h-3 w-3 animate-spin text-cyan-400" />
                   )}
                   {remoteImages.length > 0 && (
                     <>
                       <button
                         onClick={() => scrollGallery('left')}
-                        className="rounded-lg border border-[#ebdce3] bg-white p-1 text-[#6e6a63] hover:bg-[#fff0f5] hover:text-[#c2185b]"
+                        className="rounded-lg border border-slate-800 bg-[#0a0e15] p-1 text-slate-400 hover:border-cyan-500/40 hover:text-cyan-300"
                         aria-label="Previous photo"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => scrollGallery('right')}
-                        className="rounded-lg border border-[#ebdce3] bg-white p-1 text-[#6e6a63] hover:bg-[#fff0f5] hover:text-[#c2185b]"
+                        className="rounded-lg border border-slate-800 bg-[#0a0e15] p-1 text-slate-400 hover:border-cyan-500/40 hover:text-cyan-300"
                         aria-label="Next photo"
                       >
                         <ChevronRight className="h-4 w-4" />
@@ -961,54 +963,46 @@ export default function EventsPage() {
               </div>
 
               {remoteError ? (
-                <p className="rounded-xl border border-[#fecdca] bg-[#fef3f2] p-2.5 text-xs text-[#b42318]">
+                <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-300">
                   {remoteError}
                 </p>
               ) : remoteImages.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#ebdce3] bg-[#fffcfd] py-10 text-center">
-                  <Camera className="mb-2 h-6 w-6 text-[#ff80ab]" />
-                  <p className="text-xs font-medium text-[#6e6a63]">
-                    No polaroids yet 💕
-                  </p>
-                  <p className="mt-1 text-[10.5px] text-[#96918a]">
-                    Request a selfie above to create the first memory!
+                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 bg-[#090d14] py-12 text-center">
+                  <Camera className="mb-2 h-6 w-6 text-slate-600" />
+                  <p className="text-xs font-medium text-slate-400">No captures yet</p>
+                  <p className="mt-1 font-mono text-[10px] text-slate-500">
+                    Trigger a capture command to populate the feed.
                   </p>
                 </div>
               ) : (
                 <div
                   ref={galleryRef}
-                  className="flex snap-x snap-mandatory items-stretch gap-3 sm:gap-4 overflow-x-auto pb-3 pt-2 px-1 w-full max-w-full min-w-0"
+                  className="flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto pb-2 pt-1 w-full max-w-full min-w-0"
                   style={{ scrollbarWidth: 'thin' }}
                 >
-                  {displayedImages.map((img, idx) => (
+                  {displayedImages.map((img) => (
                     <div
                       key={img.id}
-                      className="group relative w-32 sm:w-44 shrink-0 snap-start rounded-md border border-[#f0e0e6] bg-white p-2 pb-3 shadow-[0_10px_25px_-8px_rgba(194,24,91,0.15)] transition-transform hover:scale-102 hover:rotate-0"
-                      style={{
-                        transform: idx % 2 === 0 ? 'rotate(-1.5deg)' : 'rotate(1.5deg)',
-                      }}
+                      className="group relative w-36 sm:w-44 shrink-0 snap-start overflow-hidden rounded-xl border border-slate-800 bg-[#090d14] transition-all hover:border-cyan-500/40"
                     >
-                      {/* Washi tape sticker */}
-                      <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-8 sm:w-10 h-2.5 sm:h-3 bg-[#ffb2cc]/80 rounded-xs rotate-[-2deg] pointer-events-none shadow-2xs" />
-
-                      <div className="relative aspect-square overflow-hidden rounded-xs bg-[#fdeef3]">
+                      <div className="relative aspect-square overflow-hidden bg-slate-900">
                         <img
                           src={`data:image/jpeg;base64,${img.imageBase64}`}
                           alt="Remote capture"
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           loading="lazy"
                           decoding="async"
                         />
-                        <span className="absolute left-1 top-1 sm:left-1.5 sm:top-1.5 rounded-md bg-[#c2185b]/80 px-1 sm:px-1.5 py-0.5 font-mono text-[8.5px] sm:text-[9px] font-medium uppercase tracking-wide text-white">
-                          {img.lensFacing === 'front' ? 'Selfie 🌸' : 'Rear'}
+                        <span className="absolute left-2 top-2 rounded border border-slate-700/80 bg-[#07090d]/85 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-cyan-300 backdrop-blur">
+                          {img.lensFacing === 'front' ? 'Front' : 'Rear'}
                         </span>
 
-                        <div className="absolute inset-0 flex items-center justify-center gap-1.5 sm:gap-2 bg-[#1d1b18]/50 p-2 opacity-0 transition-opacity group-hover:opacity-100">
+                        <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/60 opacity-0 transition-opacity group-hover:opacity-100">
                           <button
                             type="button"
                             onClick={() => setActivePhoto(img)}
-                            className="rounded-lg bg-white/95 p-1.5 sm:p-2 text-[#c2185b] hover:bg-white"
-                            title="View fullscreen"
+                            className="rounded-lg border border-slate-600 bg-[#0d1119]/95 p-2 text-cyan-300 hover:border-cyan-400"
+                            title="Inspect"
                           >
                             <Maximize2 className="h-3.5 w-3.5" />
                           </button>
@@ -1018,17 +1012,16 @@ export default function EventsPage() {
                               e.stopPropagation();
                               downloadImage(img);
                             }}
-                            className="flex items-center gap-1 rounded-lg bg-white/95 px-2 py-1.5 text-[10px] font-semibold text-[#1d1b18] hover:bg-white"
-                            title="Download image"
+                            className="rounded-lg border border-slate-600 bg-[#0d1119]/95 p-2 text-slate-200 hover:border-cyan-400 hover:text-cyan-300"
+                            title="Download"
                           >
-                            <Download className="h-3.5 w-3.5 text-[#c2185b]" />
-                            <span className="hidden sm:inline">Save</span>
+                            <Download className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
 
-                      <div className="mt-2 text-center">
-                        <p className="font-mono text-[9px] text-[#96918a]">
+                      <div className="px-2.5 py-2 border-t border-slate-800/80">
+                        <p className="font-mono text-[10px] text-slate-400 truncate">
                           {formatDistanceToNow(new Date(img.timestamp), {
                             addSuffix: true,
                           })}
@@ -1044,13 +1037,13 @@ export default function EventsPage() {
                           Math.min(prev + 6, remoteImages.length),
                         )
                       }
-                      className="flex w-32 sm:w-40 shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#ebdce3] bg-[#fff9fb] p-3 text-center transition-colors hover:border-[#c2185b] hover:bg-white"
+                      className="flex w-36 shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-800 bg-[#090d14] p-3 text-center transition-colors hover:border-cyan-500/40"
                     >
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#ff80ab] bg-[#fff0f5] text-[#c2185b]">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-300">
                         <Plus className="h-4 w-4" />
                       </span>
-                      <span className="text-[11px] font-medium text-[#c2185b]">
-                        Load more polaroids
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-slate-300">
+                        Load more
                       </span>
                     </button>
                   )}
@@ -1064,16 +1057,19 @@ export default function EventsPage() {
         <section id="activity" className="mt-8 scroll-mt-24">
           <div className="mb-3 flex items-end justify-between gap-3">
             <div>
-              <h2 className="font-display text-2xl tracking-tight text-[#1d1b18]">
-                {isViewingYesterday ? 'Yesterday’s Activity' : 'Today’s Activity Timeline'}
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-400">
+                Audit Log
+              </p>
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-white">
+                {isViewingYesterday ? 'Yesterday Activity' : 'Activity Timeline'}
               </h2>
-              <p className="text-xs text-[#6e6a63]">
+              <p className="text-xs text-slate-400">
                 {isViewingYesterday
-                  ? 'Activity recorded strictly during yesterday’s 24 hours.'
-                  : 'Newest first · strictly starting from 12:00 AM midnight today.'}
+                  ? 'Recorded strictly across yesterday (24h window).'
+                  : 'Chronological stream starting from 00:00 local time.'}
               </p>
             </div>
-            <span className="rounded-full border border-[#f0e0e6] bg-white px-2.5 py-1 font-mono text-[10px] text-[#c2185b] font-medium">
+            <span className="rounded-lg border border-slate-800 bg-[#0d1119] px-2.5 py-1 font-mono text-[10px] font-medium text-cyan-300">
               {filteredEvents.length} events
             </span>
           </div>
@@ -1087,21 +1083,21 @@ export default function EventsPage() {
           {loading && initialLoad ? (
             <div className="space-y-2.5">
               {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="skeleton h-[74px] rounded-2xl" />
+                <div key={i} className="skeleton h-[72px] rounded-xl" />
               ))}
             </div>
           ) : filteredEvents.length === 0 ? (
-            <div className="surface-card flex flex-col items-center justify-center px-6 py-12 text-center rounded-[22px] border border-[#f0e4ea] bg-white">
-              <Inbox className="mb-2 h-7 w-7 text-[#ff80ab]" />
-              <p className="text-sm font-medium text-[#1d1b18]">
+            <div className="surface-card flex flex-col items-center justify-center px-6 py-12 text-center">
+              <Inbox className="mb-2 h-6 w-6 text-slate-600" />
+              <p className="text-sm font-medium text-slate-200">
                 {isViewingYesterday
-                  ? 'No recorded activity for yesterday'
-                  : 'No matching activity for today'}
+                  ? 'No activity recorded yesterday'
+                  : 'No matching events today'}
               </p>
-              <p className="mt-1 max-w-sm text-xs text-[#96918a]">
+              <p className="mt-1 max-w-sm text-xs text-slate-500">
                 {isViewingYesterday
-                  ? 'Older activity can be explored by clicking "All Activity 📜".'
-                  : 'Activity resets at 12:00 AM. New events appear in real-time as the phone is used.'}
+                  ? 'Switch to "All Activity" to browse older records.'
+                  : 'New events stream in real time as the device is used.'}
               </p>
             </div>
           ) : (
@@ -1117,56 +1113,51 @@ export default function EventsPage() {
           )}
 
           <div ref={loadMoreRef} className="mt-6 flex justify-center py-3">
-            {autoLoading ? (
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#ebdce3] bg-white px-3 py-1.5 text-[11px] text-[#6e6a63]">
-                <RefreshCw className="h-3 w-3 animate-spin text-[#c2185b]" />
-                Loading activity…
-              </span>
-            ) : loadingMore ? (
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#ebdce3] bg-white px-3 py-1.5 text-[11px] text-[#6e6a63]">
-                <RefreshCw className="h-3 w-3 animate-spin text-[#c2185b]" />
-                Loading older activity…
+            {autoLoading || loadingMore ? (
+              <span className="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-[#0d1119] px-3 py-1.5 font-mono text-[11px] text-slate-400">
+                <RefreshCw className="h-3 w-3 animate-spin text-cyan-400" />
+                Loading events…
               </span>
             ) : hasMore ? (
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => void loadMore()}
-                  className="px-3.5 py-2 text-xs rounded-xl border border-[#ebdce3] bg-white text-[#1d1b18] hover:bg-[#fff0f5] hover:text-[#c2185b] font-medium transition-colors"
+                  className="btn-secondary font-mono text-[11px] uppercase tracking-wider"
                 >
-                  Load next 100 events
+                  Load next 100
                 </button>
                 <button
                   onClick={() => void loadAllRemaining()}
-                  className="px-3.5 py-2 text-xs rounded-xl bg-[#c2185b] hover:bg-[#ff4081] text-white font-semibold transition-colors shadow-2xs"
+                  className="btn-primary font-mono text-[11px] uppercase tracking-wider"
                 >
-                  Load all remaining activity
+                  Load all
                 </button>
               </div>
             ) : (
-              <span className="text-[11px] text-[#96918a]">
-                All activity loaded.
+              <span className="font-mono text-[10px] uppercase tracking-widest text-slate-600">
+                End of log
               </span>
             )}
           </div>
         </section>
       </main>
 
-      {/* FULLSCREEN PHOTO PREVIEW MODAL */}
+      {/* FULLSCREEN PHOTO MODAL */}
       {activePhoto && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#1d1b18]/70 p-3 backdrop-blur-xs sm:p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-3 backdrop-blur-sm sm:p-4"
           onClick={() => setActivePhoto(null)}
         >
           <div
-            className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] border border-[#f0e4ea] bg-white shadow-2xl"
+            className="animate-modal-enter relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0d1119] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#fdf0f4] px-4 py-3">
-              <div className="flex items-center gap-2">
-                <span className="rounded-md border border-[#ffb2cc] bg-[#fff0f5] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#c2185b]">
-                  {activePhoto.lensFacing === 'front' ? 'Selfie 🌸' : 'Rear'}
+            <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3 bg-[#0a0e15]">
+              <div className="flex items-center gap-2.5">
+                <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
+                  {activePhoto.lensFacing === 'front' ? 'Front' : 'Rear'}
                 </span>
-                <span className="font-mono text-[10.5px] text-[#96918a]">
+                <span className="font-mono text-[11px] text-slate-400">
                   {formatTimestamp(activePhoto.timestamp)}
                 </span>
               </div>
@@ -1175,15 +1166,15 @@ export default function EventsPage() {
                 <button
                   type="button"
                   onClick={() => downloadImage(activePhoto)}
-                  className="px-3 py-1.5 rounded-xl bg-[#c2185b] hover:bg-[#ff4081] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors"
+                  className="btn-primary py-1.5 px-3 text-xs"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span>Download</span>
+                  <span>Save</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActivePhoto(null)}
-                  className="rounded-full p-1.5 text-[#96918a] hover:bg-[#fff0f5] hover:text-[#c2185b] transition-colors"
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-800 hover:text-white"
                   aria-label="Close"
                 >
                   <X className="h-4 w-4" />
@@ -1191,17 +1182,17 @@ export default function EventsPage() {
               </div>
             </div>
 
-            <div className="flex flex-1 items-center justify-center overflow-hidden bg-[#fffafc] p-2 sm:p-4">
+            <div className="flex flex-1 items-center justify-center overflow-hidden bg-black p-3">
               <img
                 src={`data:image/jpeg;base64,${activePhoto.imageBase64}`}
                 alt="Captured photo"
-                className="max-h-[60vh] w-auto max-w-full rounded-2xl object-contain shadow-xs"
+                className="max-h-[65vh] w-auto max-w-full rounded-lg object-contain"
                 decoding="async"
               />
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-[#fdf0f4] px-4 py-2 font-mono text-[10px] text-[#96918a]">
-              <span className="truncate">UID: {activePhoto.deviceId}</span>
+            <div className="flex items-center justify-between gap-3 border-t border-slate-800 px-4 py-2 font-mono text-[10px] text-slate-500 bg-[#0a0e15]">
+              <span className="truncate">DEVICE: {activePhoto.deviceId}</span>
               <span>
                 {formatDistanceToNow(new Date(activePhoto.timestamp), {
                   addSuffix: true,
@@ -1212,7 +1203,6 @@ export default function EventsPage() {
         </div>
       )}
 
-      {/* UPLOAD NEW APK & GITHUB RELEASE MODAL */}
       {uploadApkOpen && (
         <UploadApkModal onClose={() => setUploadApkOpen(false)} />
       )}

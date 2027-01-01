@@ -6,7 +6,7 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
-import { AmiChanCatMascot } from './AmiChanCatMascot';
+import { BrandMark } from './BrandMark';
 
 interface HeaderProps {
   partnerName?: string;
@@ -15,7 +15,7 @@ interface HeaderProps {
 }
 
 export default function Header({
-  partnerName = 'Partner',
+  partnerName = 'Device',
   connectionStatus = 'connected',
   onOpenUploadApk,
 }: HeaderProps) {
@@ -42,46 +42,49 @@ export default function Header({
 
   const statusLabel =
     connectionStatus === 'connected'
-      ? `Live · ${partnerName}`
+      ? `LIVE · ${partnerName.toUpperCase()}`
       : connectionStatus === 'connecting'
-        ? 'Connecting'
-        : 'Offline';
+        ? 'SYNCING'
+        : 'OFFLINE';
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-200 ${
         scrolled
-          ? 'border-b border-[#f0e4ea] bg-[#fffafb]/95 shadow-[0_8px_30px_-24px_rgba(194,24,91,0.18)] backdrop-blur-xl'
-          : 'border-b border-[#f5e6ec] bg-[#fffafb]/85 backdrop-blur-md'
+          ? 'border-b border-slate-800/90 bg-[#07090d]/92 shadow-[0_12px_40px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl'
+          : 'border-b border-slate-800/50 bg-[#07090d]/72 backdrop-blur-lg'
       }`}
-      style={{ height: '68px' }}
+      style={{ height: '64px' }}
     >
-      <div className="mx-auto h-full max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto h-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-full items-center justify-between gap-4">
           <a href="/" className="group flex items-center gap-2.5 min-w-0">
-            <AmiChanCatMascot size={34} mood="happy" />
+            <BrandMark
+              size={32}
+              className="transition-transform duration-200 group-hover:scale-105"
+            />
             <div className="leading-tight min-w-0">
-              <span className="font-display text-[16px] sm:text-[19px] font-semibold tracking-tight text-[#1d1b18] truncate flex items-center gap-1.5">
-                Tracker by Parth
-                <span className="text-[10px] text-[#ff4081] font-sans font-bold">🌸</span>
+              <span className="font-display text-[15px] sm:text-[17px] font-semibold tracking-tight text-white truncate block">
+                TRACKER
               </span>
-              <span className="hidden text-[9px] font-medium uppercase tracking-[0.16em] text-[#c2185b] sm:block">
-                AmiChan Sanctuary
+              <span className="hidden font-mono text-[9px] uppercase tracking-[0.2em] text-cyan-400/80 sm:block">
+                Command Console
               </span>
             </div>
           </a>
 
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden items-center gap-1 md:flex rounded-xl border border-slate-800/70 bg-[#0d1119]/75 p-1">
             {[
               { label: 'Overview', href: '#overview' },
               { label: 'Usage', href: '#usage' },
+              { label: 'App Locks', href: '#app-locks' },
               { label: 'Camera', href: '#camera' },
               { label: 'Activity', href: '#activity' },
             ].map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-[#6e6a63] transition-colors hover:bg-white hover:text-[#c2185b]"
+                className="rounded-lg px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-slate-400 transition-colors hover:bg-cyan-500/10 hover:text-cyan-300"
               >
                 {item.label}
               </a>
@@ -89,35 +92,34 @@ export default function Header({
           </nav>
 
           <div className="flex items-center gap-2.5">
-            {/* Upload New APK Button */}
             {onOpenUploadApk && (
               <button
                 type="button"
                 onClick={onOpenUploadApk}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#f5d5e2] bg-[#fff0f5] text-[#c2185b] hover:bg-[#ff4081] hover:text-white transition-all text-xs font-semibold shadow-2xs active:scale-95"
-                title="Upload new APK to GitHub releases and notify app"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300 transition-all hover:border-cyan-400/60 hover:bg-cyan-500/20 active:scale-95"
+                title="View latest GitHub APK release"
               >
-                <UploadCloud className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Upload APK</span>
+                <UploadCloud className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Release</span>
               </button>
             )}
 
-            <div className="hidden items-center gap-2 rounded-full border border-[#f5e6ec] bg-white px-3 py-1.5 sm:flex">
+            <div className="hidden items-center gap-2 rounded-lg border border-slate-800/80 bg-[#0d1119] px-3 py-1.5 sm:flex">
               <span className="relative flex h-2 w-2">
                 {connectionStatus === 'connected' && (
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#c2185b] opacity-30" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
                 )}
                 <span
                   className={`relative inline-flex h-2 w-2 rounded-full ${
                     connectionStatus === 'connected'
-                      ? 'bg-[#c2185b]'
+                      ? 'bg-emerald-400'
                       : connectionStatus === 'connecting'
-                        ? 'bg-[#b54708]'
-                        : 'bg-[#b42318]'
+                        ? 'bg-amber-400'
+                        : 'bg-red-400'
                   }`}
                 />
               </span>
-              <span className="text-[11px] font-medium text-[#6e6a63]">
+              <span className="font-mono text-[10px] font-medium tracking-[0.12em] text-slate-300">
                 {statusLabel}
               </span>
             </div>
@@ -126,42 +128,39 @@ export default function Header({
               <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex items-center gap-2 rounded-xl border border-[#f5e6ec] bg-white py-1.5 pl-1.5 pr-2.5 transition-colors hover:border-[#f0d4df] hover:bg-[#fff9fb]"
+                  className="flex items-center gap-2 rounded-lg border border-slate-800/80 bg-[#0d1119] py-1.5 pl-1.5 pr-2.5 transition-colors hover:border-slate-700 hover:bg-[#131926]"
                   aria-expanded={userMenuOpen}
                   aria-haspopup="true"
                 >
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#fff0f5] text-xs font-semibold text-[#c2185b]">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-md bg-cyan-500/15 font-mono text-[11px] font-semibold text-cyan-300">
                     {user.email?.charAt(0).toUpperCase() || (
                       <UserIcon className="h-3.5 w-3.5" />
                     )}
                   </div>
                   <div className="hidden text-left md:block">
-                    <p className="max-w-[140px] truncate text-[11px] font-medium text-[#1d1b18]">
+                    <p className="max-w-[130px] truncate font-mono text-[11px] font-medium text-slate-200">
                       {user.email}
-                    </p>
-                    <p className="text-[9px] uppercase tracking-[0.14em] text-[#c2185b]">
-                      Admin
                     </p>
                   </div>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 text-[#96918a] transition-transform ${
+                    className={`h-3.5 w-3.5 text-slate-500 transition-transform ${
                       userMenuOpen ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
 
                 {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-64 animate-slide-down-fade rounded-2xl border border-[#f5e6ec] bg-white p-2 shadow-[0_24px_60px_-24px_rgba(194,24,91,0.2)]">
-                    <div className="mb-1 border-b border-[#fdf0f4] px-3 py-2.5">
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#96918a]">
-                        Signed in as
+                  <div className="absolute right-0 mt-2 w-60 animate-slide-down-fade rounded-xl border border-slate-800 bg-[#0d1119]/98 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+                    <div className="mb-1 border-b border-slate-800/80 px-3 py-2.5">
+                      <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                        Operator
                       </p>
-                      <p className="mt-0.5 truncate text-[13px] font-medium text-[#1d1b18]">
+                      <p className="mt-0.5 truncate font-mono text-xs font-medium text-slate-200">
                         {user.email}
                       </p>
-                      <p className="mt-1 flex items-center gap-1.5 text-[10px] text-[#c2185b]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#c2185b]" />
-                        Authorized family admin
+                      <p className="mt-1 flex items-center gap-1.5 font-mono text-[10px] text-emerald-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        Authorized session
                       </p>
                     </div>
 
@@ -171,10 +170,10 @@ export default function Header({
                           setUserMenuOpen(false);
                           onOpenUploadApk();
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] text-[#1d1b18] hover:bg-[#fff0f5] hover:text-[#c2185b] transition-colors"
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition-colors hover:bg-slate-800/70 hover:text-cyan-300"
                       >
-                        <UploadCloud className="h-4 w-4 text-[#c2185b]" />
-                        <span className="font-medium">Upload New APK</span>
+                        <UploadCloud className="h-3.5 w-3.5 text-cyan-400" />
+                        <span>Latest APK Release</span>
                       </button>
                     )}
 
@@ -183,10 +182,10 @@ export default function Header({
                         setUserMenuOpen(false);
                         signOut();
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] text-[#b42318] transition-colors hover:bg-[#fef3f2]"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-red-400 transition-colors hover:bg-red-500/10"
                     >
-                      <LogOut className="h-4 w-4" />
-                      <span className="font-medium">Sign out</span>
+                      <LogOut className="h-3.5 w-3.5" />
+                      <span>Sign out</span>
                     </button>
                   </div>
                 )}

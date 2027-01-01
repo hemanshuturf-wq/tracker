@@ -28,188 +28,172 @@ interface EventCardProps {
 
 const EVENT_CONFIG: Record<
   EventType,
-  {
-    badge: string;
-    icon: React.ReactNode;
-    label: string;
-  }
+  { badge: string; icon: React.ReactNode; label: string }
 > = {
   APP_SESSION_START: {
-    badge: 'bg-[#eff8ff] text-[#175cd3] border-[#d1e9ff]',
+    badge: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/25',
     icon: <Monitor className="h-3 w-3" />,
     label: 'Session start',
   },
   APP_SESSION_END: {
-    badge: 'bg-[#eff8ff] text-[#175cd3] border-[#d1e9ff]',
+    badge: 'bg-sky-500/10 text-sky-300 border-sky-500/25',
     icon: <Monitor className="h-3 w-3" />,
     label: 'Session end',
   },
   NOTIFICATION_POSTED: {
-    badge: 'bg-[#fffaeb] text-[#b54708] border-[#fedf89]',
+    badge: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
     icon: <Bell className="h-3 w-3" />,
     label: 'Notification',
   },
   SMS_RECEIVED: {
-    badge: 'bg-[#ecfdf3] text-[#067647] border-[#abefc6]',
+    badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
     icon: <MessageSquare className="h-3 w-3" />,
-    label: 'SMS received',
+    label: 'SMS in',
   },
   SMS_SENT: {
-    badge: 'bg-[#ecfdf3] text-[#067647] border-[#abefc6]',
+    badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
     icon: <Mail className="h-3 w-3" />,
-    label: 'SMS sent',
+    label: 'SMS out',
   },
   CALL_LOG: {
-    badge: 'bg-[#fff6ed] text-[#b54708] border-[#f9dbaf]',
+    badge: 'bg-orange-500/10 text-orange-300 border-orange-500/25',
     icon: <Phone className="h-3 w-3" />,
     label: 'Call',
   },
   PACKAGE_ADDED: {
-    badge: 'bg-[#f4f3ff] text-[#5925dc] border-[#d9d6fe]',
+    badge: 'bg-indigo-500/10 text-indigo-300 border-indigo-500/25',
     icon: <Box className="h-3 w-3" />,
-    label: 'App installed',
+    label: 'Installed',
   },
   PACKAGE_REMOVED: {
-    badge: 'bg-[#fef3f2] text-[#b42318] border-[#fecdca]',
+    badge: 'bg-red-500/10 text-red-300 border-red-500/25',
     icon: <Box className="h-3 w-3" />,
-    label: 'App removed',
+    label: 'Removed',
   },
   PACKAGE_UPDATED: {
-    badge: 'bg-[#eef4fb] text-[#2f5d8a] border-[#c7d7ea]',
+    badge: 'bg-slate-500/15 text-slate-300 border-slate-500/25',
     icon: <Box className="h-3 w-3" />,
-    label: 'App updated',
+    label: 'Updated',
   },
   DEVICE_BOOT: {
-    badge: 'bg-[#fef3f2] text-[#b42318] border-[#fecdca]',
+    badge: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
     icon: <Zap className="h-3 w-3" />,
-    label: 'Device boot',
+    label: 'Boot',
   },
   INVENTORY_SNAPSHOT: {
-    badge: 'bg-[#f3f1ec] text-[#6e6a63] border-[#e7e3db]',
+    badge: 'bg-slate-500/15 text-slate-400 border-slate-700',
     icon: <Database className="h-3 w-3" />,
     label: 'Inventory',
   },
   ACCESSIBILITY_EVENT: {
-    badge: 'bg-[#f4f3ff] text-[#5925dc] border-[#d9d6fe]',
+    badge: 'bg-red-500/10 text-red-300 border-red-500/30',
     icon: <AlertTriangle className="h-3 w-3" />,
-    label: 'Accessibility',
+    label: 'Lock / Policy',
   },
   TRACKING_STOPPED: {
-    badge: 'bg-[#fef3f2] text-[#b42318] border-[#fecdca]',
+    badge: 'bg-red-500/10 text-red-300 border-red-500/30',
     icon: <PauseCircle className="h-3 w-3" />,
-    label: 'Tracking stopped',
+    label: 'Paused',
   },
   TRACKING_RESUMED: {
-    badge: 'bg-[#ecfdf3] text-[#067647] border-[#abefc6]',
+    badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
     icon: <PlayCircle className="h-3 w-3" />,
-    label: 'Tracking resumed',
+    label: 'Resumed',
   },
 };
 
 function EventCardComponent({ event, onClick }: EventCardProps) {
   const config = EVENT_CONFIG[event.eventType] || {
-    badge: 'bg-[#f3f1ec] text-[#6e6a63] border-[#e7e3db]',
+    badge: 'bg-slate-500/15 text-slate-300 border-slate-700',
     icon: <AlertTriangle className="h-3 w-3" />,
     label: event.eventType.replace(/_/g, ' '),
   };
 
   const dateObj = new Date(event.observedAtUtc);
   const relativeTime = formatDistanceToNow(dateObj, { addSuffix: true });
-  const exactTime = format(dateObj, 'h:mm a');
+  const exactTime = format(dateObj, 'HH:mm:ss');
   const hasBody = Boolean(event.body && event.body.trim().length > 0);
   const hasTitle = Boolean(event.title && event.title.trim().length > 0);
   const extra = parseExtra(event.extraJson);
+  const isBlocked = extra?.action === 'app_lock_enforced';
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onClick();
-        }
-      }}
       className={clsx(
-        'optimized-card group relative flex w-full items-start gap-3.5 rounded-2xl border border-[#e7e3db] bg-white p-3.5',
-        'transition-all duration-150 hover:border-[#d8d3c8] hover:shadow-[0_10px_28px_-20px_rgba(29,27,24,0.35)]',
-        'cursor-pointer select-none active:scale-[0.995] sm:p-4',
+        'group relative w-full text-left flex items-start gap-3.5 rounded-xl border p-3.5 transition-all duration-150',
+        isBlocked
+          ? 'border-red-500/30 bg-red-500/[0.06] hover:border-red-400/50 hover:bg-red-500/[0.1]'
+          : 'border-slate-800/80 bg-[#0d1119]/80 hover:border-cyan-500/30 hover:bg-[#121824]',
       )}
     >
-      <AppIcon
-        packageName={event.packageName}
-        appLabel={event.appLabel}
-        size={42}
-      />
+      <div className="shrink-0 mt-0.5">
+        <AppIcon
+          packageName={event.packageName}
+          appLabel={event.appLabel}
+          size={36}
+        />
+      </div>
 
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <span className="truncate text-[13.5px] font-semibold tracking-tight text-[#1d1b18]">
-              {event.appLabel || event.packageName || 'System event'}
-            </span>
-
-            <span
-              className={clsx(
-                'badge-soft border',
-                config.badge,
-              )}
-            >
-              {config.icon}
-              <span>{config.label}</span>
-            </span>
-
-            {event.packageName && (
-              <span className="hidden max-w-[180px] truncate font-mono text-[10px] text-[#96918a] lg:inline">
-                {event.packageName}
-              </span>
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={clsx(
+              'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider',
+              isBlocked
+                ? 'bg-red-500/15 text-red-300 border-red-500/40'
+                : config.badge,
             )}
-          </div>
-
-          <div className="ml-auto flex shrink-0 items-center gap-1 font-mono text-[10.5px] text-[#96918a]">
-            <Clock className="h-3 w-3" />
-            <span title={dateObj.toISOString()}>{relativeTime}</span>
-            <span className="hidden sm:inline">· {exactTime}</span>
-            <ChevronRight className="ml-0.5 h-3.5 w-3.5 text-[#c9c3b6] transition-colors group-hover:text-[#1f5c4a]" />
-          </div>
+          >
+            {config.icon}
+            {isBlocked ? 'Blocked' : config.label}
+          </span>
+          <span className="truncate text-xs font-semibold text-slate-100">
+            {event.appLabel || event.packageName || 'System'}
+          </span>
+          {event.durationSeconds !== null && event.durationSeconds > 0 && (
+            <span className="inline-flex items-center gap-1 font-mono text-[10px] text-cyan-400">
+              <Clock className="h-3 w-3" />
+              {event.durationSeconds < 60
+                ? `${event.durationSeconds}s`
+                : `${Math.floor(event.durationSeconds / 60)}m ${event.durationSeconds % 60}s`}
+            </span>
+          )}
         </div>
 
-        {hasTitle && (
-          <p className="mt-1 text-xs font-medium tracking-tight text-[#3f3b35] sm:text-[13px]">
-            {event.title}
-          </p>
-        )}
-
-        {hasBody && (
-          <div className="mt-1.5 line-clamp-2 rounded-xl border border-[#f0eee8] bg-[#faf9f7] p-2 text-xs leading-relaxed text-[#6e6a63]">
-            {event.body}
+        {(hasTitle || hasBody) && (
+          <div className="space-y-0.5">
+            {hasTitle && (
+              <p className="truncate text-xs font-medium text-slate-200">{event.title}</p>
+            )}
+            {hasBody && (
+              <p className="line-clamp-2 text-[11px] leading-relaxed text-slate-400">
+                {event.body}
+              </p>
+            )}
           </div>
         )}
 
-        {event.durationSeconds !== null && event.durationSeconds !== undefined && (
-          <div className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-[#d1e9ff] bg-[#eff8ff] px-2 py-0.5 font-mono text-[10.5px] text-[#175cd3]">
-            <span>Duration</span>
-            <span className="font-semibold">{event.durationSeconds}s</span>
-          </div>
-        )}
-
-        {(event.eventType === 'TRACKING_STOPPED' ||
-          event.eventType === 'TRACKING_RESUMED') && (
-          <div className="mt-1.5 inline-block rounded-md border border-[#e7e3db] bg-[#faf9f7] px-2.5 py-1 font-mono text-[10.5px] text-[#6e6a63]">
-            {event.eventType === 'TRACKING_STOPPED'
-              ? `Stopped by ${extra.stoppedBy || 'admin'}`
-              : `Resumed by ${extra.resumedBy || 'admin'}`}
-          </div>
-        )}
+        <div className="flex items-center gap-2 pt-0.5 font-mono text-[10px] text-slate-500 tabular-nums">
+          <span>{exactTime}</span>
+          <span>·</span>
+          <span>{relativeTime}</span>
+          {event.packageName && (
+            <>
+              <span className="hidden sm:inline">·</span>
+              <span className="hidden truncate sm:inline text-slate-600">
+                {event.packageName}
+              </span>
+            </>
+          )}
+        </div>
       </div>
-    </div>
+
+      <ChevronRight className="h-4 w-4 shrink-0 self-center text-slate-600 transition-transform group-hover:translate-x-0.5 group-hover:text-cyan-400" />
+    </button>
   );
 }
 
-export default memo(EventCardComponent, (prev, next) => {
-  return (
-    prev.event.id === next.event.id &&
-    prev.event.observedAtUtc === next.event.observedAtUtc
-  );
-});
+const EventCard = memo(EventCardComponent);
+export default EventCard;
