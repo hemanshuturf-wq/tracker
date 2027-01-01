@@ -2,18 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { useAuth } from '../context/AuthContext';
-import {
-  Lock,
-  Mail,
-  Eye,
-  EyeOff,
-  AlertCircle,
-  CheckCircle2,
-  ArrowRight,
-  Terminal,
-  Activity,
-  Shield,
-} from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
 import { AmbientSignalCanvas } from '../components/AmbientSignalCanvas';
 import { BrandMark } from '../components/BrandMark';
 
@@ -38,12 +27,12 @@ export default function LoginPage() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.login-reveal', {
-        y: 18,
+      gsap.from('.login-in', {
+        y: 10,
         opacity: 0,
-        duration: 0.65,
-        stagger: 0.07,
-        ease: 'power3.out',
+        duration: 0.45,
+        stagger: 0.05,
+        ease: 'power2.out',
         clearProps: 'transform',
       });
     }, rootRef);
@@ -59,11 +48,7 @@ export default function LoginPage() {
       await signIn(email, password);
       navigate('/', { replace: true });
     } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Authentication failed. Check your credentials.',
-      );
+      setError(err instanceof Error ? err.message : 'Invalid credentials.');
     } finally {
       setLoading(false);
     }
@@ -72,118 +57,68 @@ export default function LoginPage() {
   return (
     <div
       ref={rootRef}
-      className="relative min-h-screen w-full overflow-hidden bg-[#07090d] text-slate-100 bg-grid-pattern"
+      className="relative min-h-screen w-full overflow-hidden bg-[#09090b] text-zinc-100"
     >
-      {/* Full-viewport subtle cyan depth glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background:
-            'radial-gradient(circle at 22% 50%, rgba(34,211,238,0.09), transparent 45%), radial-gradient(circle at 80% 25%, rgba(16,185,129,0.06), transparent 42%)',
-        }}
-      />
-
-      <div className="relative z-10 mx-auto grid min-h-screen max-w-7xl lg:grid-cols-[1.15fr_0.85fr]">
-        {/* Left: Live Three.js telemetry hero */}
-        <div className="relative hidden flex-col justify-between border-r border-slate-800/70 p-12 lg:flex">
+      <div className="relative z-10 mx-auto grid min-h-screen max-w-[1440px] lg:grid-cols-[1.1fr_0.9fr]">
+        {/* Left: Calm monochrome topographic Three.js surface */}
+        <div className="relative hidden flex-col justify-between border-r border-zinc-800/80 p-12 lg:flex overflow-hidden">
           <AmbientSignalCanvas
             variant="login"
             className="absolute inset-0 h-full w-full"
           />
 
-          <div className="login-reveal relative z-10 flex items-center gap-3">
-            <BrandMark size={38} />
-            <div>
-              <p className="font-display text-lg font-semibold tracking-tight text-white">
-                TRACKER
-              </p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cyan-400">
-                Telemetry Command
-              </p>
-            </div>
+          <div className="login-in relative z-10 flex items-center gap-2.5">
+            <BrandMark size={28} />
+            <span className="text-sm font-semibold tracking-tight text-zinc-100">
+              Tracker
+            </span>
           </div>
 
-          <div className="relative z-10 max-w-md space-y-6">
-            <div className="login-reveal inline-flex items-center gap-2 rounded-full border border-cyan-500/25 bg-cyan-500/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Encrypted channel active
-            </div>
-
-            <h1 className="login-reveal font-display text-5xl font-semibold leading-[1.03] tracking-tight text-white">
-              Real-time control, zero noise.
+          <div className="relative z-10 max-w-md space-y-4">
+            <h1 className="login-in text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-white">
+              Device activity &amp; controls, in one place.
             </h1>
-
-            <p className="login-reveal text-sm leading-relaxed text-slate-400">
-              Monitor app telemetry, enforce live package restrictions, trigger remote
-              captures, and inspect device logs from one unified console.
+            <p className="login-in text-sm leading-relaxed text-zinc-400">
+              Screen time totals, network usage, app restrictions, remote captures,
+              and chronological logs for your authorized accounts.
             </p>
-
-            <div className="login-reveal grid grid-cols-3 gap-3 pt-2">
-              {[
-                { icon: Activity, label: 'Live Sync', value: 'RTDB' },
-                { icon: Shield, label: 'App Locks', value: 'Dynamic' },
-                { icon: Terminal, label: 'Access', value: '2 Keys' },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-xl border border-slate-800/80 bg-[#0b0f17]/80 p-3 backdrop-blur"
-                >
-                  <stat.icon className="h-4 w-4 text-cyan-400" />
-                  <p className="mt-2 font-mono text-xs font-semibold text-white">
-                    {stat.value}
-                  </p>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
-            </div>
           </div>
 
-          <div className="login-reveal relative z-10 flex items-center justify-between border-t border-slate-800/70 pt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
-            <span>Authorized access only</span>
-            <span>TLS · Firestore Rules</span>
+          <div className="login-in relative z-10 flex items-center justify-between border-t border-zinc-800/80 pt-5 text-xs text-zinc-500">
+            <span>Private access</span>
+            <span className="font-mono text-[11px]">Firebase Auth</span>
           </div>
         </div>
 
-        {/* Right: Auth form */}
-        <div className="flex items-center justify-center p-6 sm:p-10 lg:p-14">
-          <div className="w-full max-w-sm">
-            <div className="login-reveal mb-10 flex items-center gap-3 lg:hidden">
-              <BrandMark size={36} />
-              <div>
-                <p className="font-display text-lg font-semibold tracking-tight text-white">
-                  TRACKER
-                </p>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-400">
-                  Telemetry Command
-                </p>
-              </div>
+        {/* Right: Minimal sign-in form */}
+        <div className="flex items-center justify-center p-6 sm:p-10">
+          <div className="w-full max-w-[340px]">
+            <div className="login-in mb-8 flex items-center gap-2.5 lg:hidden">
+              <BrandMark size={28} />
+              <span className="text-sm font-semibold tracking-tight text-zinc-100">
+                Tracker
+              </span>
             </div>
 
-            <div className="login-reveal">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-400">
-                Authentication
-              </p>
-              <h2 className="font-display mt-1.5 text-3xl font-semibold tracking-tight text-white">
-                Sign in to console
+            <div className="login-in">
+              <h2 className="text-2xl font-semibold tracking-[-0.025em] text-white">
+                Sign in
               </h2>
-              <p className="mt-1.5 text-sm text-slate-400">
-                Enter your authorized operator credentials.
+              <p className="mt-1 text-sm text-zinc-400">
+                Continue with your account credentials.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-              <div className="login-reveal">
+            <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+              <div className="login-in">
                 <label
                   htmlFor="email"
-                  className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400"
+                  className="mb-1.5 block text-xs font-medium text-zinc-300"
                 >
                   Email
                 </label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                  <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
                   <input
                     id="email"
                     type="email"
@@ -192,30 +127,21 @@ export default function LoginPage() {
                     disabled={loading}
                     required
                     autoComplete="email"
-                    className="input-field pl-10 pr-10 font-mono text-xs"
-                    placeholder="operator@domain.com"
+                    className="input-field pl-9 pr-3"
+                    placeholder="you@example.com"
                   />
-                  {email && (
-                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2">
-                      {emailValid ? (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                      ) : (
-                        <AlertCircle className="h-4 w-4 text-red-400" />
-                      )}
-                    </span>
-                  )}
                 </div>
               </div>
 
-              <div className="login-reveal">
+              <div className="login-in">
                 <label
                   htmlFor="password"
-                  className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400"
+                  className="mb-1.5 block text-xs font-medium text-zinc-300"
                 >
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
                   <input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
@@ -224,27 +150,27 @@ export default function LoginPage() {
                     disabled={loading}
                     required
                     autoComplete="current-password"
-                    className="input-field pl-10 pr-10 font-mono text-xs"
-                    placeholder="••••••••••••"
+                    className="input-field pl-9 pr-9"
+                    placeholder="Enter password"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-slate-500 hover:text-slate-200 transition-colors"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-zinc-500 hover:text-zinc-200 transition-colors"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
+                      <EyeOff className="h-3.5 w-3.5" />
                     ) : (
-                      <Eye className="h-4 w-4" />
+                      <Eye className="h-3.5 w-3.5" />
                     )}
                   </button>
                 </div>
               </div>
 
               {error && (
-                <div className="login-reveal flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                <div className="login-in flex items-start gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-xs text-red-400">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
@@ -252,25 +178,18 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading || !emailValid || !password}
-                className="login-reveal btn-primary mt-2 w-full py-2.5 text-sm font-semibold"
+                className="login-in btn-primary w-full py-2.5 text-sm font-medium"
               >
                 {loading ? (
-                  <span className="font-mono text-xs uppercase tracking-widest">
-                    Authenticating...
-                  </span>
+                  <span>Signing in…</span>
                 ) : (
                   <>
-                    <span>Enter Console</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <span>Sign in</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </>
                 )}
               </button>
             </form>
-
-            <div className="login-reveal mt-8 border-t border-slate-800/70 pt-5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
-              <span>Firebase Auth</span>
-              <span className="text-emerald-400/80">Online</span>
-            </div>
           </div>
         </div>
       </div>

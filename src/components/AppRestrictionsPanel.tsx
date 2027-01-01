@@ -5,10 +5,7 @@ import {
   Lock,
   MessageSquare,
   Plus,
-  Save,
   Search,
-  ShieldAlert,
-  ShieldCheck,
   Trash2,
   Unlock,
 } from 'lucide-react';
@@ -195,7 +192,7 @@ export function AppRestrictionsPanel({
   const handleToggleAutoSend = () => {
     void persistConfig(
       { ...config, autoSendEnabled: !config.autoSendEnabled },
-      !config.autoSendEnabled ? 'Auto-send enabled' : 'Auto-send disabled (pre-fill only)',
+      !config.autoSendEnabled ? 'Auto-send enabled' : 'Auto-send disabled',
     );
   };
 
@@ -210,7 +207,7 @@ export function AppRestrictionsPanel({
         whatsappNumber: cleanPhone,
         messageTemplate: cleanTemplate,
       },
-      'WhatsApp redirect settings saved',
+      'Settings saved',
     );
   };
 
@@ -292,71 +289,55 @@ export function AppRestrictionsPanel({
   const phoneDigits = normalizeDigits(phoneInput);
 
   return (
-    <section id="app-locks" className="mt-8 scroll-mt-24 w-full max-w-full min-w-0">
+    <section id="app-locks" className="mt-10 scroll-mt-24 w-full max-w-full min-w-0">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-400">
-            Enforcement Engine
-          </p>
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-white">
-            App Locks &amp; WhatsApp Redirect
+          <h2 className="text-lg font-semibold tracking-tight text-white">
+            App locks
           </h2>
-          <p className="text-xs text-slate-400">
-            Dynamic package rules synced live to {partnerName}&apos;s device.
+          <p className="mt-0.5 text-xs text-zinc-500">
+            Redirect restricted apps on {partnerName}&apos;s device to WhatsApp with a pre-filled message.
           </p>
         </div>
         {savedNotice && (
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-medium text-emerald-300">
-            <Check className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1.5 text-xs text-zinc-300">
+            <Check className="h-3.5 w-3.5 text-zinc-400" />
             {savedNotice}
           </span>
         )}
       </div>
 
-      <div className="surface-card p-5 sm:p-6 space-y-5">
+      <div className="surface-card divide-y divide-zinc-800/80 overflow-hidden">
         {error && (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 font-mono text-xs text-red-300">
+          <div className="px-5 py-3 text-xs text-red-400 bg-zinc-900/50">
             {error}
           </div>
         )}
 
-        {/* Master toggles */}
-        <div className="grid gap-3 md:grid-cols-2">
+        {/* Master switches row */}
+        <div className="grid divide-y divide-zinc-800/80 md:grid-cols-2 md:divide-x md:divide-y-0">
           <button
             type="button"
             onClick={handleToggleMaster}
             disabled={saving || loading}
-            className={`flex items-center justify-between rounded-xl border p-4 text-left transition-all ${
-              config.enabled
-                ? 'border-red-500/40 bg-red-500/10'
-                : 'border-slate-800 bg-[#0a0e15] hover:border-slate-700'
-            }`}
+            className="flex items-center justify-between px-5 py-4 text-left transition-colors hover:bg-zinc-900/50"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <span
-                className={`flex h-9 w-9 items-center justify-center rounded-lg shrink-0 ${
-                  config.enabled
-                    ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                    : 'bg-slate-800 text-slate-400'
-                }`}
-              >
-                {config.enabled ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-white">
-                  App locks {config.enabled ? 'active' : 'paused'}
-                </p>
-                <p className="font-mono text-[11px] text-slate-400">
-                  {lockedCount} package{lockedCount === 1 ? '' : 's'} restricted
-                </p>
-              </div>
+            <div>
+              <p className="text-sm font-medium text-zinc-100">Enable app locks</p>
+              <p className="mt-0.5 text-xs text-zinc-500">
+                {lockedCount} app{lockedCount === 1 ? '' : 's'} currently locked
+              </p>
             </div>
             <span
-              className={`inline-flex h-6 w-11 items-center rounded-full p-0.5 transition-colors shrink-0 ${
-                config.enabled ? 'bg-red-500 justify-end' : 'bg-slate-700 justify-start'
+              className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors shrink-0 ${
+                config.enabled ? 'bg-zinc-100 justify-end' : 'bg-zinc-700 justify-start'
               }`}
             >
-              <span className="h-5 w-5 rounded-full bg-white shadow-sm" />
+              <span
+                className={`h-4 w-4 rounded-full transition-colors ${
+                  config.enabled ? 'bg-zinc-950' : 'bg-zinc-400'
+                }`}
+              />
             </span>
           </button>
 
@@ -364,102 +345,86 @@ export function AppRestrictionsPanel({
             type="button"
             onClick={handleToggleAutoSend}
             disabled={saving || loading}
-            className={`flex items-center justify-between rounded-xl border p-4 text-left transition-all ${
-              config.autoSendEnabled
-                ? 'border-cyan-500/40 bg-cyan-500/10'
-                : 'border-slate-800 bg-[#0a0e15] hover:border-slate-700'
-            }`}
+            className="flex items-center justify-between px-5 py-4 text-left transition-colors hover:bg-zinc-900/50"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <span
-                className={`flex h-9 w-9 items-center justify-center rounded-lg shrink-0 ${
-                  config.autoSendEnabled
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                    : 'bg-slate-800 text-slate-400'
-                }`}
-              >
-                {config.autoSendEnabled ? (
-                  <ShieldAlert className="h-4 w-4" />
-                ) : (
-                  <ShieldCheck className="h-4 w-4" />
-                )}
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-white">
-                  Auto-send in WhatsApp
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  {config.autoSendEnabled
-                    ? 'Requires Accessibility ON on device'
-                    : 'Pre-fill only · payment apps stay unblocked'}
-                </p>
-              </div>
+            <div>
+              <p className="text-sm font-medium text-zinc-100">Auto-send in WhatsApp</p>
+              <p className="mt-0.5 text-xs text-zinc-500">
+                {config.autoSendEnabled
+                  ? 'Requires Accessibility enabled on device'
+                  : 'Pre-fill only · payment apps stay unblocked'}
+              </p>
             </div>
             <span
-              className={`inline-flex h-6 w-11 items-center rounded-full p-0.5 transition-colors shrink-0 ${
-                config.autoSendEnabled ? 'bg-cyan-500 justify-end' : 'bg-slate-700 justify-start'
+              className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors shrink-0 ${
+                config.autoSendEnabled ? 'bg-zinc-100 justify-end' : 'bg-zinc-700 justify-start'
               }`}
             >
-              <span className="h-5 w-5 rounded-full bg-white shadow-sm" />
+              <span
+                className={`h-4 w-4 rounded-full transition-colors ${
+                  config.autoSendEnabled ? 'bg-zinc-950' : 'bg-zinc-400'
+                }`}
+              />
             </span>
           </button>
         </div>
 
-        {/* WhatsApp target & template */}
-        <div className="grid gap-3 md:grid-cols-[0.9fr_1.4fr_auto] items-end rounded-xl border border-slate-800/90 bg-[#0a0e15] p-4">
-          <label className="block">
-            <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-              Target WhatsApp Number
-            </span>
-            <input
-              type="tel"
-              value={phoneInput}
-              onChange={(e) => setPhoneInput(e.target.value)}
-              placeholder="91XXXXXXXXXX"
-              className="input-field font-mono text-xs"
-            />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-              Message Template <span className="font-normal text-slate-500">({`{appName}`})</span>
-            </span>
-            <input
-              type="text"
-              value={templateInput}
-              onChange={(e) => setTemplateInput(e.target.value)}
-              placeholder="sorry i opened {appName}"
-              className="input-field text-xs"
-            />
-          </label>
-          <button
-            type="button"
-            onClick={handleSaveDefaults}
-            disabled={saving || loading}
-            className="btn-primary h-[40px] px-4"
-          >
-            <Save className="h-3.5 w-3.5" />
-            Save
-          </button>
-          <p className="md:col-span-3 font-mono text-[11px] text-slate-500">
-            PREVIEW: <span className="text-slate-200">&ldquo;{previewText}&rdquo;</span>
+        {/* WhatsApp configuration */}
+        <div className="p-5 space-y-3 bg-[#0d0d0f]">
+          <div className="grid gap-3 md:grid-cols-[0.9fr_1.5fr_auto] items-end">
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-medium text-zinc-400">
+                WhatsApp number
+              </span>
+              <input
+                type="tel"
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value)}
+                placeholder="91XXXXXXXXXX"
+                className="input-field font-mono text-xs"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-medium text-zinc-400">
+                Message template <span className="text-zinc-600">({`{appName}`})</span>
+              </span>
+              <input
+                type="text"
+                value={templateInput}
+                onChange={(e) => setTemplateInput(e.target.value)}
+                placeholder="sorry i opened {appName}"
+                className="input-field text-xs"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={handleSaveDefaults}
+              disabled={saving || loading}
+              className="btn-primary h-[36px] px-4"
+            >
+              Save
+            </button>
+          </div>
+          <p className="text-xs text-zinc-500">
+            Preview: <span className="text-zinc-300">&ldquo;{previewText}&rdquo;</span>
           </p>
           {phoneDigits.length > 0 && phoneDigits.length <= 10 && (
-            <p className="md:col-span-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 font-mono text-[11px] text-amber-300">
-              Include country code (e.g. 91{phoneDigits}) so WhatsApp opens the chat directly instead of &ldquo;Send to… Searching…&rdquo;.
+            <p className="text-xs text-amber-400">
+              Include country code (e.g. <span className="font-mono">91{phoneDigits}</span>) so WhatsApp opens your chat directly instead of the search picker.
             </p>
           )}
         </div>
 
-        {/* Search + add custom package */}
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative flex-1 max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+        {/* Search & custom package */}
+        <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex-1 max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter apps or package ID..."
-              className="input-field py-2 pl-9 pr-3 text-xs"
+              className="input-field py-1.5 pl-8 pr-3 text-xs"
             />
           </div>
 
@@ -469,35 +434,29 @@ export function AppRestrictionsPanel({
               value={customPkg}
               onChange={(e) => setCustomPkg(e.target.value)}
               placeholder="com.package.name"
-              className="input-field w-48 py-2 font-mono text-xs"
+              className="input-field w-44 py-1.5 font-mono text-xs"
             />
             <input
               type="text"
               value={customLabel}
               onChange={(e) => setCustomLabel(e.target.value)}
-              placeholder="Label (optional)"
-              className="input-field w-36 py-2 text-xs"
+              placeholder="Label"
+              className="input-field w-32 py-1.5 text-xs"
             />
-            <button
-              type="submit"
-              disabled={saving}
-              className="btn-secondary py-2 font-mono text-[11px] uppercase tracking-wider text-cyan-300 border-cyan-500/30 hover:bg-cyan-500/10"
-            >
+            <button type="submit" disabled={saving} className="btn-secondary py-1.5 px-3 text-xs">
               <Plus className="h-3.5 w-3.5" />
-              Add Lock
+              Add
             </button>
           </form>
         </div>
 
         {/* App rows */}
-        <div className="max-h-96 overflow-y-auto divide-y divide-slate-800/70 rounded-xl border border-slate-800/80 bg-[#0a0e15]/80">
+        <div className="max-h-96 overflow-y-auto divide-y divide-zinc-800/60">
           {loading ? (
-            <p className="p-6 text-center font-mono text-xs text-slate-500">
-              Loading restriction rules…
-            </p>
+            <p className="p-6 text-center text-xs text-zinc-500">Loading rules…</p>
           ) : mergedApps.length === 0 ? (
-            <p className="p-6 text-center text-xs text-slate-500">
-              No synced apps yet. Add any package ID above to lock it immediately.
+            <p className="p-6 text-center text-xs text-zinc-500">
+              No synced apps yet. Add a package ID above to lock it immediately.
             </p>
           ) : (
             mergedApps.map((item) => {
@@ -507,25 +466,25 @@ export function AppRestrictionsPanel({
               return (
                 <div
                   key={item.packageName}
-                  className="px-4 py-2.5 transition-colors hover:bg-slate-800/35"
+                  className="px-5 py-2.5 transition-colors hover:bg-zinc-900/50"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <AppIcon
                         packageName={item.packageName}
                         appLabel={item.label}
-                        size={32}
+                        size={30}
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-medium text-slate-100">
+                        <p className="truncate text-[13px] font-medium text-zinc-200">
                           {item.label}
                         </p>
-                        <p className="truncate font-mono text-[10px] text-slate-500">
+                        <p className="truncate font-mono text-[11px] text-zinc-500">
                           {item.packageName}
                         </p>
                         {item.rule?.customMessage && !isEditing && (
-                          <p className="truncate font-mono text-[10px] text-cyan-400">
-                            override: &ldquo;{item.rule.customMessage}&rdquo;
+                          <p className="truncate text-[11px] text-zinc-400">
+                            Message: &ldquo;{item.rule.customMessage}&rdquo;
                           </p>
                         )}
                       </div>
@@ -543,8 +502,8 @@ export function AppRestrictionsPanel({
                             setCustomMsgDraft(item.rule?.customMessage ?? '');
                           }
                         }}
-                        title="Custom message override"
-                        className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-800 hover:text-cyan-300"
+                        title="Custom message"
+                        className="rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
                       >
                         <MessageSquare className="h-3.5 w-3.5" />
                       </button>
@@ -554,7 +513,7 @@ export function AppRestrictionsPanel({
                           type="button"
                           onClick={() => handleRemoveRule(item.packageName)}
                           title="Remove rule"
-                          className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                          className="rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-red-400"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -564,10 +523,10 @@ export function AppRestrictionsPanel({
                         type="button"
                         onClick={() => handleToggleApp(item.packageName, item.label)}
                         disabled={saving}
-                        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-all active:scale-95 ${
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                           isLocked
-                            ? 'border border-red-500/40 bg-red-500/15 text-red-300 hover:bg-red-500/25'
-                            : 'border border-slate-700 bg-slate-800/70 text-slate-400 hover:border-slate-600 hover:text-slate-200'
+                            ? 'border-zinc-200 bg-zinc-100 text-zinc-950 hover:bg-zinc-300'
+                            : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
                         }`}
                       >
                         {isLocked ? (
@@ -578,7 +537,7 @@ export function AppRestrictionsPanel({
                         ) : (
                           <>
                             <Unlock className="h-3 w-3" />
-                            Open
+                            Lock
                           </>
                         )}
                       </button>
@@ -586,7 +545,7 @@ export function AppRestrictionsPanel({
                   </div>
 
                   {isEditing && (
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2 pl-11">
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2 pl-10">
                       <input
                         type="text"
                         value={customMsgDraft}

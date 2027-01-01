@@ -1,15 +1,10 @@
 import { useMemo, useState } from 'react';
 import { format, parseISO, subDays } from 'date-fns';
 import {
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  BarChart3,
-  Clock3,
-  RefreshCw,
-  Wifi,
-  Radio,
+  ArrowDown,
+  ArrowUp,
   ChevronRight,
-  Smartphone,
+  RefreshCw,
 } from 'lucide-react';
 import type { AppUsageDoc, AppUsageEntry } from '../types';
 import AppIcon from './AppIcon';
@@ -87,37 +82,28 @@ export default function UsagePanel({
   return (
     <>
       <section className="grid gap-4 lg:grid-cols-2 w-full max-w-full min-w-0">
-        {/* Screen Time & App Usage */}
-        <article className="surface-card p-5 sm:p-6 w-full max-w-full min-w-0 overflow-hidden">
+        {/* Screen Time */}
+        <article className="surface-card p-5 w-full max-w-full min-w-0 overflow-hidden">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-500/25 bg-cyan-500/10 text-cyan-400">
-                <Clock3 className="h-4 w-4" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold tracking-tight text-white">
-                  Screen Time &amp; Sessions
-                </h2>
-                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                  Since 00:00 local time
-                </p>
-              </div>
+            <div>
+              <h3 className="text-sm font-medium text-zinc-100">Screen time</h3>
+              <p className="mt-0.5 text-xs text-zinc-500">Since 12:00 AM local time</p>
             </div>
             {onRefresh && (
               <button
                 type="button"
                 onClick={onRefresh}
-                className="rounded-lg border border-slate-800 bg-[#0a0e15] p-1.5 text-slate-400 transition-colors hover:border-cyan-500/40 hover:text-cyan-300"
-                aria-label="Refresh usage data"
+                className="rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+                aria-label="Refresh usage"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               </button>
             )}
           </div>
 
-          <div className="mt-5 flex items-end justify-between gap-3 overflow-hidden">
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-3xl sm:text-4xl font-semibold leading-none tracking-tight text-white truncate">
+          <div className="mt-4 flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-3xl font-semibold tracking-tight text-white tabular-nums">
                 {loading && !today ? (
                   '—'
                 ) : (
@@ -127,43 +113,34 @@ export default function UsagePanel({
                   />
                 )}
               </p>
-              <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-400">
-                <span>
-                  {today ? `${apps.length} app${apps.length === 1 ? '' : 's'}` : 'No sync yet'}
-                </span>
-                {today && (today.totalOpenCount || 0) > 0 && (
-                  <>
-                    <span className="text-slate-700">/</span>
-                    <span className="inline-flex items-center gap-1 text-cyan-400">
-                      <Smartphone className="h-3 w-3" />
-                      {today.totalOpenCount} opens
-                    </span>
-                  </>
-                )}
-              </div>
+              <p className="mt-1 text-xs text-zinc-500">
+                {today
+                  ? `${apps.length} app${apps.length === 1 ? '' : 's'}${
+                      (today.totalOpenCount || 0) > 0 ? ` · ${today.totalOpenCount} opens` : ''
+                    }`
+                  : 'No sync yet'}
+              </p>
             </div>
 
-            <div className="flex h-16 items-end gap-1.5 shrink-0" aria-label="7-day trend">
+            <div className="flex h-14 items-end gap-1.5 shrink-0" aria-label="7-day trend">
               {trend.map((day) => {
                 const isToday = day.date === localDayKey;
-                const heightPx = Math.max(4, Math.round((day.seconds / maxTrend) * 48));
+                const heightPx = Math.max(3, Math.round((day.seconds / maxTrend) * 42));
                 return (
                   <div
                     key={day.date}
-                    className="flex w-4 sm:w-5 flex-col items-center gap-1.5 group"
+                    className="flex w-4 flex-col items-center gap-1"
                     title={`${formatDuration(day.seconds)} · ${day.date}`}
                   >
                     <div
-                      className={`w-full rounded-sm transition-all duration-300 ${
-                        isToday
-                          ? 'bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.5)]'
-                          : 'bg-slate-700/80 group-hover:bg-cyan-500/60'
+                      className={`w-full rounded-[2px] transition-colors ${
+                        isToday ? 'bg-zinc-100' : 'bg-zinc-700 hover:bg-zinc-500'
                       }`}
                       style={{ height: `${heightPx}px` }}
                     />
                     <span
                       className={`font-mono text-[9px] uppercase ${
-                        isToday ? 'text-cyan-400 font-semibold' : 'text-slate-500'
+                        isToday ? 'text-zinc-200' : 'text-zinc-600'
                       }`}
                     >
                       {format(parseISO(day.date), 'EEEEE')}
@@ -174,14 +151,14 @@ export default function UsagePanel({
             </div>
           </div>
 
-          <div className="mt-5 border-t border-slate-800/80 pt-3">
+          <div className="mt-5 border-t border-zinc-800/80 pt-2">
             {error ? (
-              <p className="py-4 font-mono text-xs text-red-400">{error}</p>
+              <p className="py-4 text-xs text-red-400">{error}</p>
             ) : loading && !today ? (
               <div className="space-y-3 py-2">
                 {[1, 2, 3, 4].map((i) => (
                   <div key={i} className="flex items-center gap-3">
-                    <div className="skeleton h-8 w-8 rounded-lg" />
+                    <div className="skeleton h-8 w-8 rounded-md" />
                     <div className="flex-1 space-y-1.5">
                       <div className="skeleton h-2.5 w-1/3 rounded" />
                       <div className="skeleton h-1.5 w-full rounded" />
@@ -191,11 +168,11 @@ export default function UsagePanel({
               </div>
             ) : apps.length === 0 ? (
               <EmptyUsage
-                title="No app usage recorded yet"
-                detail="Counters reset at 00:00 local time. Active sessions stream automatically."
+                title="No app usage recorded"
+                detail="Usage resets at 12:00 AM local time."
               />
             ) : (
-              <div className="space-y-1">
+              <div className="divide-y divide-zinc-800/50">
                 {visibleApps.map((app) => {
                   const pct = Math.max(2, Math.round((app.seconds / maxAppSeconds) * 100));
                   return (
@@ -203,26 +180,26 @@ export default function UsagePanel({
                       key={app.packageName}
                       type="button"
                       onClick={() => setSelectedApp(app)}
-                      className="group w-full flex items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-slate-800/50"
+                      className="group flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-zinc-900/60 px-1.5 -mx-1.5 rounded-md"
                     >
-                      <AppIcon packageName={app.packageName} appLabel={app.label} size={32} />
+                      <AppIcon packageName={app.packageName} appLabel={app.label} size={30} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-xs font-medium text-slate-200 group-hover:text-white">
+                          <span className="truncate text-[13px] font-medium text-zinc-200 group-hover:text-white">
                             {app.label}
                           </span>
-                          <span className="shrink-0 font-mono text-[11px] font-medium text-cyan-300 tabular-nums">
+                          <span className="shrink-0 font-mono text-xs text-zinc-400 tabular-nums">
                             {formatDuration(app.seconds)}
                           </span>
                         </div>
-                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90">
+                        <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-zinc-800">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-500"
+                            className="h-full rounded-full bg-zinc-300 transition-all duration-300"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
                       </div>
-                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-600 transition-transform group-hover:translate-x-0.5 group-hover:text-cyan-400" />
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-zinc-600 group-hover:text-zinc-300" />
                     </button>
                   );
                 })}
@@ -230,9 +207,9 @@ export default function UsagePanel({
                   <button
                     type="button"
                     onClick={() => setShowAllApps(!showAllApps)}
-                    className="mt-2 w-full rounded-lg border border-slate-800 bg-[#0a0e15] py-2 font-mono text-[11px] font-medium uppercase tracking-wider text-slate-400 transition-colors hover:border-cyan-500/30 hover:text-cyan-300"
+                    className="mt-2 w-full rounded-md border border-zinc-800 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-200"
                   >
-                    {showAllApps ? 'Show less' : `View all ${apps.length} apps`}
+                    {showAllApps ? 'Show less' : `Show all ${apps.length} apps`}
                   </button>
                 )}
               </div>
@@ -240,37 +217,28 @@ export default function UsagePanel({
           </div>
         </article>
 
-        {/* Network & Data Usage */}
-        <article className="surface-card p-5 sm:p-6 w-full max-w-full min-w-0 overflow-hidden">
+        {/* Data Usage */}
+        <article className="surface-card p-5 w-full max-w-full min-w-0 overflow-hidden">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
-                <BarChart3 className="h-4 w-4" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold tracking-tight text-white">
-                  Network &amp; Throughput
-                </h2>
-                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                  Wi-Fi &amp; cellular breakdown
-                </p>
-              </div>
+            <div>
+              <h3 className="text-sm font-medium text-zinc-100">Data usage</h3>
+              <p className="mt-0.5 text-xs text-zinc-500">Wi-Fi and cellular transfer</p>
             </div>
-            <div className="flex items-center gap-3 font-mono text-[10px] text-slate-400">
+            <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-400 tabular-nums">
               <span className="inline-flex items-center gap-1">
-                <ArrowDownToLine className="h-3 w-3 text-cyan-400" />
+                <ArrowDown className="h-3 w-3 text-zinc-500" />
                 {formatBytes(today?.totalRxBytes ?? 0)}
               </span>
               <span className="inline-flex items-center gap-1">
-                <ArrowUpFromLine className="h-3 w-3 text-amber-400" />
+                <ArrowUp className="h-3 w-3 text-zinc-500" />
                 {formatBytes(today?.totalTxBytes ?? 0)}
               </span>
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="font-display text-3xl sm:text-4xl font-semibold leading-none tracking-tight text-white">
+              <p className="text-3xl font-semibold tracking-tight text-white tabular-nums">
                 {loading && !today ? (
                   '—'
                 ) : (
@@ -280,39 +248,22 @@ export default function UsagePanel({
                   />
                 )}
               </p>
-              <p className="mt-2 font-mono text-[11px] text-slate-400">
+              <p className="mt-1 text-xs text-zinc-500">
                 {hasSeparatedData
-                  ? 'Split by transport interface'
+                  ? `Wi-Fi ${formatBytes(totalWifi)} · Cellular ${formatBytes(totalMobile)}`
                   : 'Combined RX + TX today'}
               </p>
             </div>
-
-            {hasSeparatedData && (
-              <div className="flex items-center gap-2">
-                <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/10 px-2.5 py-1.5 font-mono text-[10px] text-cyan-300">
-                  <span className="inline-flex items-center gap-1">
-                    <Wifi className="h-3 w-3" />
-                    {formatBytes(totalWifi)}
-                  </span>
-                </div>
-                <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-[10px] text-emerald-300">
-                  <span className="inline-flex items-center gap-1">
-                    <Radio className="h-3 w-3" />
-                    {formatBytes(totalMobile)}
-                  </span>
-                </div>
-              </div>
-            )}
           </div>
 
-          <div className="mt-5 border-t border-slate-800/80 pt-3">
+          <div className="mt-5 border-t border-zinc-800/80 pt-2">
             {dataApps.length === 0 ? (
               <EmptyUsage
                 title="No data traffic recorded"
-                detail="Per-app Wi-Fi and mobile byte totals appear as the device syncs."
+                detail="Per-app byte totals appear as the device syncs."
               />
             ) : (
-              <div className="space-y-1">
+              <div className="divide-y divide-zinc-800/50">
                 {visibleDataApps.map((app) => {
                   const pct = Math.max(2, Math.round((app.totalBytes / maxAppBytes) * 100));
                   return (
@@ -320,26 +271,26 @@ export default function UsagePanel({
                       key={app.packageName}
                       type="button"
                       onClick={() => setSelectedApp(app)}
-                      className="group w-full flex items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-slate-800/50"
+                      className="group flex w-full items-center gap-3 py-2.5 text-left transition-colors hover:bg-zinc-900/60 px-1.5 -mx-1.5 rounded-md"
                     >
-                      <AppIcon packageName={app.packageName} appLabel={app.label} size={32} />
+                      <AppIcon packageName={app.packageName} appLabel={app.label} size={30} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-xs font-medium text-slate-200 group-hover:text-white">
+                          <span className="truncate text-[13px] font-medium text-zinc-200 group-hover:text-white">
                             {app.label}
                           </span>
-                          <span className="shrink-0 font-mono text-[11px] font-medium text-emerald-300 tabular-nums">
+                          <span className="shrink-0 font-mono text-xs text-zinc-400 tabular-nums">
                             {formatBytes(app.totalBytes)}
                           </span>
                         </div>
-                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90">
+                        <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-zinc-800">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500"
+                            className="h-full rounded-full bg-zinc-400 transition-all duration-300"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
                       </div>
-                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-600 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-400" />
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-zinc-600 group-hover:text-zinc-300" />
                     </button>
                   );
                 })}
@@ -347,9 +298,9 @@ export default function UsagePanel({
                   <button
                     type="button"
                     onClick={() => setShowAllData(!showAllData)}
-                    className="mt-2 w-full rounded-lg border border-slate-800 bg-[#0a0e15] py-2 font-mono text-[11px] font-medium uppercase tracking-wider text-slate-400 transition-colors hover:border-emerald-500/30 hover:text-emerald-300"
+                    className="mt-2 w-full rounded-md border border-zinc-800 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-200"
                   >
-                    {showAllData ? 'Show less' : `View all ${dataApps.length} apps`}
+                    {showAllData ? 'Show less' : `Show all ${dataApps.length} apps`}
                   </button>
                 )}
               </div>
@@ -365,9 +316,9 @@ export default function UsagePanel({
 
 function EmptyUsage({ title, detail }: { title: string; detail: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 px-4 py-8 text-center">
-      <p className="text-xs font-medium text-slate-300">{title}</p>
-      <p className="mt-1 max-w-xs text-[11px] text-slate-500">{detail}</p>
+    <div className="py-8 text-center">
+      <p className="text-xs font-medium text-zinc-400">{title}</p>
+      <p className="mt-1 text-xs text-zinc-600">{detail}</p>
     </div>
   );
 }
